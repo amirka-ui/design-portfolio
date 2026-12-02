@@ -733,7 +733,6 @@ const DISKS = [
   { id: 'research', label: 'Research', color: '#1d3f9e', html: () => `<h4>Research</h4>
       <p class="lead"><b>MBL Lab</b> · Research Assistant. I build and test underwater soft robots, measuring swimming distance under different voltages, pulse timings and mechanical configurations.</p>
       <p class="lead"><b>DAMP Lab</b> · Undergraduate Researcher. Python automation protocols for Opentrons Flex liquid-handling robots, and Cirrus for iGEM 2026.</p>` },
-  { id: 'about', label: 'About Me', color: '#ff7fa3', panel: 'about' },
 ];
 const slots = $('#diskSlots');
 let loaded = null, busy = false, dragging = null;
@@ -883,7 +882,6 @@ const CAD_MODELS = [
   { name: 'Desk cup', note: 'demo model', model: 'cup' },
 ];
 const CAD_FILES = [
-  { name: 'ME 360 · SolidWorks assembly', meta: '.zip · 6 files', href: 'work/me360/me360-solidworks-assembly.zip' },
 ];
 const FILAMENT = ['#e0402a', '#3d6fe0', '#ffc93c', '#4fc9a0', '#ff7fa3', '#f0f3fd'];
 const fab = { i: 0, color: FILAMENT[0], printing: false, done: false };

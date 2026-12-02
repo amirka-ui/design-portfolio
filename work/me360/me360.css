@@ -93,7 +93,6 @@ figure.shot { margin: 24px 0; }
 /* downloads */
 .downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .dl { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-decoration: none; transition: border-color 0.2s, transform 0.2s; }
-.dl:first-child { grid-column: 1 / -1; border-color: var(--ink); }
 .dl:hover { border-color: var(--ink); transform: translateY(-1px); }
 .dl-t { font-weight: 600; font-size: 15px; color: var(--ink); }
 .dl-t::after { content: ' ↓'; color: #e0402a; }
