@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mechanism Study — Amira Sagitkhan</title>
+  <meta name="description" content="A four-bar linkage designed with three-position synthesis to move a box from a vertical to a horizontal position around an obstacle.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="case.css">
+</head>
+<body>
+  <div class="sparkles" aria-hidden="true">
+    <i style="left:6%;top:18%;--c:#e0402a"></i>
+    <i style="left:11%;top:46%;--c:#3d6fe0;--s:.7"></i>
+    <i style="right:7%;top:26%;--c:#3d6fe0"></i>
+    <i style="right:12%;top:58%;--c:#e0402a;--s:.7"></i>
+  </div>
+  <div class="col">
+    <nav class="top">
+      <a class="back" href="../index.html#play"><span class="arr">←</span><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 10 Q11 1 20 10"/><path d="M3 10 V16 H19 V10"/><path d="M2 10 H20"/><path class="door" d="M9 16 V12 H13 V16"/><path d="M11 4 V2"/></svg>Back to the yurt</a>
+      <a href="../index.html">Amira Sagitkhan</a>
+    </nav>
+
+    <header class="title">
+      <h1>Mechanism Study</h1>
+      <p class="summary">A four-bar linkage that swings a box from upright on the left edge to lying flat along the top edge, without hitting the obstacle in between.</p>
+      <dl class="meta">
+        <dt>Year</dt><dd>2026</dd>
+        <dt>Type</dt><dd>Play, motion study</dd>
+        <dt>Mechanism</dt><dd>Four-bar linkage, three-position synthesis</dd>
+        <dt>Tools</dt><dd>SolidWorks</dd>
+      </dl>
+      <div class="orn-rule" aria-hidden="true"></div>
+    </header>
+  </div>
+
+  <main class="col">
+    <figure class="motion">
+      <video autoplay loop muted playsinline>
+        <source src="play/hinge-final2.mp4" type="video/mp4">
+      </video>
+      <figcaption>The SolidWorks motion study.</figcaption>
+    </figure>
+
+    <section>
+      <h2>How I designed it</h2>
+      <p>To design the mechanism, I used three-position synthesis to create a four-bar linkage that moves the blue box from its initial vertical position along the left edge to its final horizontal position along the top edge, while avoiding the obstacle.</p>
+      <ol class="steps">
+        <li><b>Define the initial and final positions.</b> I first placed the blue box in its starting and ending configurations and selected two reference points, A and B, on the box.</li>
+        <li><b>Introduce an intermediate position.</b> I defined a third position between the initial and final configurations to guide the box around the obstacle and establish its desired path.</li>
+        <li><b>Construct perpendicular bisectors.</b> For each reference point, I connected its locations across the three positions and constructed the perpendicular bisectors of the resulting line segments.</li>
+        <li><b>Determine the fixed pivots.</b> The intersection of the perpendicular bisectors for point A determined its fixed pivot, G. Similarly, the bisectors for point B determined its fixed pivot, O<sub>B</sub>. These pivots remain stationary while maintaining constant distances to their corresponding moving points.</li>
+        <li><b>Construct the four-bar linkage.</b> I connected G to A and O<sub>B</sub> to B, creating two rotating arms. Together with the rigid connecting link AB and the fixed ground link G–O<sub>B</sub>, they form a four-bar linkage capable of passing through the three selected configurations.</li>
+        <li><b>Model and simulate in SolidWorks.</b> I modeled the links, assembled them using concentric mates at the four joints, and fixed the ground pivots. I then used a rotary motor in SolidWorks Motion Study to simulate the movement and evaluate whether the mechanism could transition between the desired positions without interfering with the obstacle.</li>
+      </ol>
+    </section>
+
+    <div class="orn-rule" aria-hidden="true"></div>
+    <footer>
+      <span>© 2026 Amira Sagitkhan</span>
+      <a href="../index.html#play">All play →</a>
+    </footer>
+  </main>
+</body>
+</html>

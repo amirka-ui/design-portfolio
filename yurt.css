@@ -281,6 +281,9 @@ button { font: inherit; color: inherit; }
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .gallery .ph { display: block; aspect-ratio: 1/1; border: 1.5px solid var(--ink); border-radius: 6px; transition: transform 0.2s; }
 .gallery a:hover .ph { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); }
+.gallery .ph.vid { background: #c3c9d1; }
+.gallery .ph.vid::before { display: none; }
+.gallery .ph.vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .gallery .cap { display: flex; justify-content: space-between; padding-top: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
 .gallery .cap b { font-weight: 500; }
 .gallery .cap i { font-style: normal; color: var(--ink-3); }
@@ -558,3 +561,77 @@ a.ach:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--acce
 .collage:hover .spot { opacity: 1; }
 .collage:hover img { transform: none; }
 @media (hover: none) { .collage .spot { display: none; } }
+
+/* ---------- workshop: NAVI, floppy disks, fab lab ---------- */
+#navi { cursor: pointer; outline: none; }
+#navi:hover, #navi:focus-visible, .disk:hover, .disk:focus-visible, #drive:hover, #drive:focus-visible { filter: drop-shadow(0 0 4px rgba(255, 210, 122, 0.95)); }
+.navi-bob { animation: naviBob 3s ease-in-out infinite; }
+#naviArm { transform-box: view-box; transform-origin: 620px 425px; }
+#navi.wave #naviArm { animation: naviWave 0.5s ease-in-out 3; }
+#naviGoggles { transition: opacity 0.3s; }
+@keyframes naviBob { 50% { transform: translateY(-3px); } }
+@keyframes naviWave { 50% { transform: rotate(-22deg); } }
+.navi-bubble {
+  position: fixed; z-index: 25; max-width: 250px; transform: translate(-50%, calc(-100% - 14px)); pointer-events: none;
+  padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--panel); box-shadow: 3px 3px 0 var(--ink);
+  font-size: 11.5px; line-height: 1.45; letter-spacing: 0.02em; text-transform: none; color: var(--ink);
+}
+.navi-bubble b { display: block; color: var(--accent); font-size: 10px; letter-spacing: 0.1em; }
+.navi-bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: var(--panel); border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg); }
+
+.disk, #drive { cursor: grab; outline: none; }
+#drive { cursor: pointer; }
+#drive.drop-ok { filter: drop-shadow(0 0 3px #ffd27a) drop-shadow(0 0 10px #ffd27a); }
+#driveLed.reading { animation: blink 0.25s steps(2) infinite; fill: #ff9a3c; }
+.drag-disk { position: fixed; z-index: 70; width: 66px; height: 70px; margin: -35px 0 0 -33px; pointer-events: none; filter: drop-shadow(4px 6px 0 rgba(27, 29, 34, 0.45)); transition: transform 0.15s; }
+.drag-disk.held { transform: rotate(-8deg) scale(1.08); }
+.drag-disk svg { display: block; width: 100%; height: 100%; }
+
+.disk-chip { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.disk-chip i { width: 12px; height: 12px; border: 1.5px solid var(--ink); border-radius: 2px; }
+.disk-proj { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: start; }
+.disk-proj .ph { display: block; aspect-ratio: 4 / 3; border: 1.5px solid var(--ink); border-radius: 6px; }
+.disk-t { display: block; margin: -2px 0 8px; font-size: 20px; letter-spacing: -0.01em; }
+.disk-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.disk-facts span { padding: 3px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-family: var(--mono); font-size: 10px; color: var(--ink-2); }
+.disk-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 6px; }
+.disk-cards a { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.disk-cards .ph { display: block; aspect-ratio: 16 / 10; border: 1.5px solid var(--ink); border-radius: 6px; }
+.diskview .about-acts { margin-top: 16px; }
+.diskview a.chip { text-decoration: none; }
+
+.fab { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; margin-bottom: 18px; }
+.fab-view { border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; background: #0b1430; align-self: start; }
+.fab-view svg { display: block; width: 100%; height: auto; }
+.fab-ctl h4 { margin-top: 12px; } .fab-ctl h4:first-child { margin-top: 0; }
+.cad-list { display: grid; gap: 4px; }
+.cad-item { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; text-align: left; font-size: 13px; cursor: pointer; }
+.cad-item i { font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--ink-3); }
+.cad-item.on { background: #e6edff; box-shadow: 2px 2px 0 var(--accent); }
+.cad-item.soon { border-style: dashed; background: transparent; cursor: default; color: var(--ink-3); }
+.fab .swatches { display: flex; gap: 8px; }
+.fab .swatches button { width: 24px; height: 24px; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer; }
+.fab .swatches button.on { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--ink); }
+.fab .lcd { margin-top: 14px; padding: 7px 9px; border-radius: 4px; background: #0b1430; color: #9ff0d0; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; }
+.fab .pbar { height: 8px; margin-top: 8px; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; background: #fff; }
+.fab .pbar i { display: block; width: 0; height: 100%; background: #3d6fe0; }
+.fab-acts { display: flex; gap: 8px; margin-top: 12px; }
+.fab-acts .chip:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.cad-files a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* link to the simple portfolio */
+.top-right a.ghost { text-decoration: none; }
+.simple-link {
+  position: absolute; left: 50%; bottom: clamp(6px, 1.6vh, 18px); transform: translateX(-50%); z-index: 6;
+  color: rgba(27, 29, 34, 0.7); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
+}
+.simple-link:hover { color: var(--accent); }
+[data-mode="night"] .simple-link { color: rgba(230, 235, 250, 0.75); }
+
+@media (max-width: 700px) {
+  .disk-proj, .fab, .disk-cards { grid-template-columns: 1fr; }
+  .top-right a.ghost { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navi-bob, #navi.wave #naviArm { animation: none; }
+}

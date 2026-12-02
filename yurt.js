@@ -270,8 +270,9 @@ const snow = (function () {
 const outside = $('#outside');
 const inside = $('#inside');
 const scan = $('.scan');
-const panels = ['work', 'play', 'about', 'inspiration', 'contact'];
-const names = { work: 'Projects', play: 'Play', about: 'About', inspiration: 'Inspiration', contact: 'Say hi' };
+const panels = ['work', 'play', 'about', 'inspiration', 'contact', 'fab', 'disk'];
+const names = { work: 'Projects', play: 'Play', about: 'About', inspiration: 'Inspiration', contact: 'Say hi', fab: 'Fab lab', disk: 'Disk' };
+const winHooks = {};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function sweep() {
@@ -331,7 +332,8 @@ function sourcePoint(name) {
   const h = hotFor(name);
   const svg = $('#insideSvg');
   const pt = svg.createSVGPoint();
-  pt.x = +h.dataset.tx; pt.y = +h.dataset.ty;
+  // windows without an object of their own (disks) zoom out of the drive
+  pt.x = h ? +h.dataset.tx : 966; pt.y = h ? +h.dataset.ty : 624;
   const p = pt.matrixTransform(svg.getScreenCTM());
   return [p.x, p.y];
 }
@@ -502,6 +504,7 @@ function openWin(name) {
     list.hidden = !list.hidden;
     achBtn.setAttribute('aria-expanded', String(!list.hidden));
   });
+  if (winHooks[name]) winHooks[name](w);
   const offBtn = $('[data-act="offline"]', w);
   if (offBtn) {
     const label = () => { offBtn.textContent = document.documentElement.dataset.mode === 'night' ? '☀ Online mode' : '☾ Offline mode'; };
@@ -622,5 +625,364 @@ clock();
 setInterval(clock, 15000);
 
 const start = location.hash.slice(1);
-if (panels.includes(start)) { enter(true); requestAnimationFrame(() => openWin(start)); }
+if (panels.includes(start) && start !== 'disk') { enter(true); requestAnimationFrame(() => openWin(start)); }
 else if (start === 'inside') enter(true);
+
+/* =====================================================================
+   WORKSHOP: NAVI, floppy disks, 3D printer
+   ===================================================================== */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function svgToScreen(x, y) {
+  const pt = svgIn.createSVGPoint(); pt.x = x; pt.y = y;
+  return pt.matrixTransform(svgIn.getScreenCTM());
+}
+function keep(key, val) {
+  try {
+    if (val === undefined) return JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch (e) { return null; }
+}
+
+/* ---------- NAVI: pixel face, blinks, hints ---------- */
+const FACES = {
+  idle:  ['', '', '....#......#....', '....#......#....', '', '', '.....#....#.....', '......####......'],
+  blink: ['', '', '', '...##......##...', '', '', '.....#....#.....', '......####......'],
+  left:  ['', '', '..#......#......', '..#......#......', '', '', '....#....#......', '.....####.......'],
+  right: ['', '', '......#......#..', '......#......#..', '', '', '......#....#....', '.......####.....'],
+  happy: ['', '', '....#......#....', '...#.#....#.#...', '', '....#......#....', '.....#....#.....', '......####......'],
+  wow:   ['', '', '...##......##...', '...##......##...', '', '', '.......##.......', '......#..#......', '.......##.......'],
+  focus: ['', '', '...###....###...', '....#......#....', '', '', '', '......####......'],
+};
+const naviFace = $('#naviFace');
+let naviMood = 'idle', naviLock = 0, goggles = false;
+function drawFace(name) {
+  naviFace.replaceChildren();
+  (FACES[name] || FACES.idle).forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) if (row[c] === '#') el('rect', { x: 18 + c * 3, y: 9 + r * 3, width: 3, height: 3 }, naviFace);
+  });
+}
+function mood(name, ms) {
+  naviMood = name; drawFace(name);
+  if (ms) { naviLock = Date.now() + ms; setTimeout(() => { if (Date.now() >= naviLock) mood(goggles ? 'focus' : 'idle'); }, ms); }
+}
+drawFace('idle');
+(function life() {
+  setTimeout(() => {
+    if (Date.now() > naviLock && !reduced) {
+      const r = Math.random();
+      if (r < 0.7) { drawFace('blink'); setTimeout(() => drawFace(naviMood), 140); }
+      else { drawFace(r < 0.85 ? 'left' : 'right'); setTimeout(() => drawFace(naviMood), 900); }
+    }
+    life();
+  }, 2200 + Math.random() * 3000);
+})();
+
+const naviBubble = document.createElement('div');
+naviBubble.className = 'navi-bubble mono'; naviBubble.hidden = true;
+inside.appendChild(naviBubble);
+let bubbleT;
+function say(text, face = 'happy', ms = 3600) {
+  mood(face, ms);
+  naviBubble.innerHTML = '<b>NAVI</b>';
+  naviBubble.appendChild(document.createTextNode(text));
+  naviBubble.hidden = false;
+  const p = svgToScreen(600, 372);
+  naviBubble.style.left = Math.min(innerWidth - 130, Math.max(130, p.x)) + 'px';
+  naviBubble.style.top = p.y + 'px';
+  clearTimeout(bubbleT);
+  bubbleT = setTimeout(() => (naviBubble.hidden = true), ms);
+}
+inside.addEventListener('scroll', () => (naviBubble.hidden = true), { passive: true });
+const NAVI_LINES = [
+  'Drag a floppy disk from under the desk into the computer.',
+  'The 3D printer takes orders. CAD models coming soon.',
+  'Current status: debugging.',
+  'Everything is probably working.',
+  'Please ignore the failed prototypes.',
+  'Have you inspected the CAD files yet?',
+];
+let lineI = 0;
+const navi = $('#navi');
+function poke() {
+  navi.classList.remove('wave'); void navi.getBoundingClientRect(); navi.classList.add('wave');
+  say(NAVI_LINES[lineI++ % NAVI_LINES.length], pickOne(['happy', 'idle', 'wow']));
+}
+navi.addEventListener('click', (e) => { e.stopPropagation(); poke(); });
+navi.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
+
+/* ---------- floppy disks ---------- */
+const PROJ = {
+  me360: { title: 'Motor Speed Control', meta: '2026 · ME 360 · motion control', img: 'work/me360/thumb.jpg', href: 'work/me360-motor-speed-control.html',
+    text: 'A motor velocity profile that carries a free-standing bar 120 in out and back without tipping it, in a simulated 7.764 s.', facts: ['SolidWorks Motion', 'Tipping-limit analysis'] },
+  cirrus: { title: 'Cirrus · iGEM 2026', meta: '2026 · BU iGEM · lab automation', img: 'work/igem/thumb.jpg', href: 'work/igem-cirrus.html',
+    text: 'Open-source software that sizes, lays out and optimizes synthetic biology labs for the move to cloud labs. I led Human Practices and wrote Opentrons Flex protocols.', facts: ['Human Practices lead', 'Opentrons Flex'] },
+  sudoku: { title: 'Sudoku Solver', meta: '2026 · robotics', img: 'work/sudoku/thumb.jpg', href: 'work/sudoku-solver.html',
+    text: 'A Cartesian robot that reads a printed Sudoku through an overhead camera, solves it, and stamps the missing digits onto the paper.', facts: ['XY gantry', 'Python · OpenCV · Arduino'] },
+  deskinator: { title: 'Deskinator', meta: '2026 · EK210 · robotics', img: 'work/deskinator/thumb.jpg', href: 'work/deskinator.html',
+    text: 'An autonomous robot that cleans a 4 × 4 ft desk without falling off. I designed the CAD housing and the fan-driven vacuum system, and led assembly.', facts: ['CAD housing', 'Vacuum system', 'ROS 2'] },
+};
+const DISKS = [
+  { id: 'me360', label: 'Motor Speed', color: '#3d6fe0', proj: 'me360' },
+  { id: 'sudoku', label: 'Sudoku Robot', color: '#e0402a', proj: 'sudoku' },
+  { id: 'deskinator', label: 'Deskinator', color: '#a98bf0', proj: 'deskinator' },
+  { id: 'cirrus', label: 'Cirrus', color: '#4fc9a0', proj: 'cirrus' },
+  { id: 'mechanisms', label: 'Mechanisms', color: '#ffc93c', html: () => `<h4>Mechanism studies</h4><div class="disk-cards">
+      <a href="work/kazakh-ornament-linkage.html"><span class="ph" style="background:url(work/linkage/thumb.jpg) center/cover"></span><b>Kazakh Ornament Linkage</b></a>
+      <a href="work/mechanism-study.html"><span class="ph" style="background:#c3c9d1 url(work/play/mechanism-poster.jpg) center/cover"></span><b>Three-Position Synthesis</b></a></div>` },
+  { id: 'research', label: 'Research', color: '#1d3f9e', html: () => `<h4>Research</h4>
+      <p class="lead"><b>MBL Lab</b> · Research Assistant. I build and test underwater soft robots, measuring swimming distance under different voltages, pulse timings and mechanical configurations.</p>
+      <p class="lead"><b>DAMP Lab</b> · Undergraduate Researcher. Python automation protocols for Opentrons Flex liquid-handling robots, and Cirrus for iGEM 2026.</p>` },
+  { id: 'about', label: 'About Me', color: '#ff7fa3', panel: 'about' },
+];
+const slots = $('#diskSlots');
+let loaded = null, busy = false, dragging = null;
+const diskX = (i) => 1032 + i * 20;
+function renderDisks() {
+  slots.replaceChildren();
+  DISKS.forEach((d, i) => {
+    const x = diskX(i), y = 594;
+    const g = el('g', { class: 'disk', 'data-id': d.id, 'data-no': 'A:', 'data-title': d.label, 'data-desc': 'drag me into the drive', tabindex: 0, role: 'button', 'aria-label': 'Floppy disk: ' + d.label + '. Press Enter to load it', transform: `rotate(${((i * 37) % 9) - 4} ${x + 8} ${y + 30})` }, slots);
+    el('rect', { x: x - 2, y: y - 4, width: 21, height: 30, fill: 'transparent', stroke: 'none' }, g);
+    el('rect', { x, y, width: 17, height: 30, rx: 1.5, fill: d.color }, g);
+    el('rect', { x: x + 4, y: y + 1, width: 9, height: 7, fill: '#c9ced8', 'stroke-width': 1.2 }, g);
+    el('rect', { x: x + 2, y: y + 11, width: 13, height: 8, fill: '#f3ede2', 'stroke-width': 1 }, g);
+    if (d.id === loaded) g.style.display = 'none';
+    g.addEventListener('pointerdown', (e) => grab(e, d, g));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); insertDisk(d, g.getBoundingClientRect()); } });
+    g.addEventListener('mouseenter', () => { if (!dragging) showTag(g); });
+    g.addEventListener('mouseleave', hideTag);
+    g.addEventListener('focus', () => showTag(g));
+    g.addEventListener('blur', hideTag);
+  });
+}
+const bigDisk = (d) => `<svg viewBox="0 0 66 70"><rect x="2" y="2" width="62" height="66" rx="4" fill="${d.color}" stroke="#1b1d22" stroke-width="3"/><rect x="16" y="2" width="32" height="20" fill="#c9ced8" stroke="#1b1d22" stroke-width="2.5"/><rect x="35" y="6" width="7" height="12" fill="#1b1d22"/><rect x="8" y="30" width="50" height="34" rx="2" fill="#f3ede2" stroke="#1b1d22" stroke-width="2"/><path d="M12 40 H54 M12 50 H54" stroke="#3d6fe0" stroke-width="0.8" opacity="0.5"/><text x="33" y="51" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="${d.label.length > 10 ? 11 : 13}" fill="#1b1d22">${d.label}</text></svg>`;
+function overDrive(x, y) {
+  return ['#drive', '.hot[data-panel="work"]'].some((s) => {
+    const r = $(s).getBoundingClientRect();
+    return x > r.left - 20 && x < r.right + 20 && y > r.top - 20 && y < r.bottom + 20;
+  });
+}
+function grab(e, d, g) {
+  if (busy || e.button > 0) return;
+  e.preventDefault(); e.stopPropagation();
+  hideTag();
+  const home = g.getBoundingClientRect();
+  const n = document.createElement('div'); n.className = 'drag-disk held'; n.innerHTML = bigDisk(d);
+  n.style.left = e.clientX + 'px'; n.style.top = e.clientY + 'px';
+  document.body.appendChild(n);
+  g.style.opacity = 0;
+  const sx = e.clientX, sy = e.clientY;
+  dragging = { moved: false };
+  const move = (ev) => {
+    n.style.left = ev.clientX + 'px'; n.style.top = ev.clientY + 'px';
+    if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) dragging.moved = true;
+    $('#drive').classList.toggle('drop-ok', overDrive(ev.clientX, ev.clientY));
+  };
+  const up = (ev) => {
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    $('#drive').classList.remove('drop-ok');
+    const ok = !dragging.moved || overDrive(ev.clientX, ev.clientY);
+    dragging = null;
+    if (ok) return insertDisk(d, null, n);
+    n.classList.remove('held');
+    n.style.transition = 'left 0.35s ease, top 0.35s ease, transform 0.35s ease';
+    n.style.left = home.left + home.width / 2 + 'px'; n.style.top = home.top + home.height / 2 + 'px'; n.style.transform = 'scale(0.3)';
+    setTimeout(() => { n.remove(); g.style.opacity = ''; }, 360);
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
+function screen(t, s, bar) {
+  $('#scrT').textContent = t; $('#scrS').textContent = s;
+  $('#scrBarBg').setAttribute('opacity', bar === undefined ? 0 : 0.9);
+  $('#scrBar').setAttribute('width', bar === undefined ? 0 : (98 * bar).toFixed(1));
+}
+async function insertDisk(d, fromRect, n) {
+  if (busy) return;
+  busy = true;
+  if (loaded && loaded !== d.id) await ejectDisk(true);
+  const slot = $('#driveSlot').getBoundingClientRect();
+  if (!n) {
+    n = document.createElement('div'); n.className = 'drag-disk'; n.innerHTML = bigDisk(d);
+    n.style.left = fromRect.left + fromRect.width / 2 + 'px'; n.style.top = fromRect.top + fromRect.height / 2 + 'px';
+    document.body.appendChild(n);
+    const g = $(`.disk[data-id="${d.id}"]`); if (g) g.style.opacity = 0;
+    await wait(20);
+  }
+  n.classList.remove('held');
+  const sc = Math.max(0.25, slot.width / 60);
+  n.style.transition = 'left 0.4s ease, top 0.4s ease, transform 0.4s ease';
+  n.style.left = slot.left + slot.width / 2 + 'px'; n.style.top = slot.top - 30 * sc + 'px'; n.style.transform = `scale(${sc})`;
+  await wait(reduced ? 0 : 420);
+  n.style.transition = 'top 0.25s ease-in, opacity 0.25s ease-in';
+  n.style.top = slot.top + 6 + 'px'; n.style.opacity = 0;
+  await wait(reduced ? 0 : 260);
+  n.remove();
+  loaded = d.id;
+  renderDisks();
+  $('#driveDisk').setAttribute('fill', d.color); $('#driveDisk').setAttribute('opacity', 1);
+  $('#driveLed').classList.add('reading');
+  mood('focus', 1800);
+  const steps = reduced ? 1 : 14;
+  for (let i = 0; i <= steps; i++) { screen('READING', 'A:\\' + d.label.toUpperCase(), i / steps); await wait(reduced ? 0 : 95); }
+  $('#driveLed').classList.remove('reading');
+  screen(d.label.toUpperCase().split(' ')[0], '▶ LOADED · ⏏ EJECT');
+  busy = false;
+  openDisk(d);
+}
+async function ejectDisk(silent) {
+  if (!loaded) return;
+  const d = DISKS.find((x) => x.id === loaded);
+  const slot = $('#driveSlot').getBoundingClientRect();
+  $('#driveDisk').setAttribute('opacity', 0);
+  const n = document.createElement('div'); n.className = 'drag-disk'; n.innerHTML = bigDisk(d);
+  n.style.left = slot.left + slot.width / 2 + 'px'; n.style.top = slot.top + 'px'; n.style.transform = `scale(${Math.max(0.25, slot.width / 60)})`;
+  document.body.appendChild(n);
+  await wait(20);
+  const dest = svgToScreen(diskX(DISKS.indexOf(d)) + 8, 608);
+  n.style.transition = 'left 0.45s ease, top 0.45s cubic-bezier(.3,-0.6,.6,1), transform 0.45s ease';
+  n.style.left = dest.x + 'px'; n.style.top = dest.y + 'px'; n.style.transform = 'scale(0.3)';
+  await wait(reduced ? 0 : 460);
+  n.remove();
+  loaded = null;
+  renderDisks();
+  screen('PROJECTS', '▶ 05 FILES FOUND');
+  if (!silent) closeWin('disk');
+}
+function openDisk(d) {
+  if (d.panel) { closeWin('disk', true); openWin(d.panel); return; }
+  const tpl = $('#tpl-disk');
+  tpl.dataset.title = 'A:\\' + d.label.toUpperCase().replace(/\s/g, '_');
+  tpl.dataset.path = 'A:\\' + d.id + '.dsk';
+  closeWin('disk', true);
+  openWin('disk');
+  const box = $('.diskview', wins.disk.el);
+  let html;
+  if (d.proj) {
+    const p = PROJ[d.proj];
+    html = `<div class="disk-proj"><span class="ph" style="background:#fff url(${p.img}) center/cover"></span><div>
+      <h4>${p.meta}</h4><b class="disk-t">${p.title}</b><p class="lead">${p.text}</p>
+      <div class="disk-facts">${p.facts.map((f) => `<span>${f}</span>`).join('')}</div></div></div>
+      <div class="about-acts"><a class="chip" href="${p.href}">Open case study →</a><button class="chip" data-eject>⏏ Eject</button></div>`;
+  } else html = d.html() + '<div class="about-acts"><button class="chip" data-eject>⏏ Eject</button></div>';
+  box.innerHTML = `<div class="disk-chip"><i style="background:${d.color}"></i>disk loaded from my collection</div>` + html;
+  $('[data-eject]', box).addEventListener('click', () => ejectDisk());
+}
+const drive = $('#drive');
+drive.addEventListener('click', (e) => { e.stopPropagation(); if (busy) return; if (loaded) ejectDisk(); else say('The drive is empty. Drag a disk in!', 'idle', 2600); });
+drive.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drive.click(); } });
+drive.addEventListener('mouseenter', () => { drive.dataset.no = 'A:'; drive.dataset.title = 'Disk drive'; drive.dataset.desc = loaded ? 'click to eject' : 'drop a disk here'; showTag(drive); });
+drive.addEventListener('mouseleave', hideTag);
+renderDisks();
+
+/* ---------- 3D printer · NAVI FAB LAB ---------- */
+// Add your own CAD here later: { name, note, img: 'work/cad/part.png', file: 'work/cad/part.step' }
+const CAD_MODELS = [
+  { name: 'Mini NAVI', note: 'demo model', model: 'robot' },
+  { name: 'Spur gear', note: 'demo model', model: 'gear' },
+  { name: 'Desk cup', note: 'demo model', model: 'cup' },
+];
+const CAD_FILES = [
+  { name: 'ME 360 · SolidWorks assembly', meta: '.zip · 6 files', href: 'work/me360/me360-solidworks-assembly.zip' },
+];
+const FILAMENT = ['#e0402a', '#3d6fe0', '#ffc93c', '#4fc9a0', '#ff7fa3', '#f0f3fd'];
+const fab = { i: 0, color: FILAMENT[0], printing: false, done: false };
+let minis = keep('yurt-minis') || [];
+function drawMinis() {
+  const g = $('#collection'); g.replaceChildren();
+  minis.slice(-3).forEach((m, i) => {
+    if (m.img) el('image', { href: m.img, x: 572 + i * 24, y: 568, width: 22, height: 22 }, g);
+    else el('use', { href: '#m-' + m.model, x: 572 + i * 24, y: 568, width: 22, height: 22, style: 'color:' + m.color }, g);
+  });
+}
+drawMinis();
+const modelHref = (m) => '#m-' + (m.model || 'gear');
+function roomModel() {
+  const m = CAD_MODELS[fab.i];
+  $('#prnUse').setAttribute('href', modelHref(m)); $('#prnUse').style.color = fab.color;
+  $('#prnSpool').setAttribute('fill', fab.color); $('#prnFil').setAttribute('stroke', fab.color);
+}
+function setProgress(p, w) {
+  const h = 30 * p, cr = $('#prnClipR');
+  cr.setAttribute('y', 440 - h); cr.setAttribute('height', h);
+  if (!w) return;
+  const fr = $('#fabClipR', w); if (fr) { fr.setAttribute('y', 140 - 70 * p); fr.setAttribute('height', 70 * p); }
+}
+winHooks.fab = (w) => {
+  const view = $('.fab-view', w), list = $('.cad-list', w), sw = $('.swatches', w), lcd = $('.lcd', w), bar = $('.pbar i', w);
+  const printBtn = $('[data-act="print"]', w), collectBtn = $('[data-act="collect"]', w);
+  function preview() {
+    const m = CAD_MODELS[fab.i];
+    const part = m.img ? `<image href="${m.img}" x="55" y="70" width="90" height="70" preserveAspectRatio="xMidYMax meet"/>` : `<use href="${modelHref(m)}" x="65" y="70" width="70" height="70" style="color:${fab.color}"/>`;
+    view.innerHTML = `<svg viewBox="0 0 200 170" aria-label="Print preview">
+      <defs><clipPath id="fabClip"><rect id="fabClipR" x="50" y="140" width="100" height="0"/></clipPath>
+      <pattern id="fabGrid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0 H0 V10" fill="none" stroke="#1d3f9e" stroke-width="0.6"/></pattern></defs>
+      <rect width="200" height="170" fill="url(#fabGrid)"/>
+      <path d="M24 156 V20 H176 V156" fill="none" stroke="#a9c0ff" stroke-width="2"/>
+      <rect x="40" y="140" width="120" height="6" fill="#a9c0ff"/>
+      <g opacity="0.16">${part}</g>
+      <g clip-path="url(#fabClip)">${part}</g>
+      <g id="fabGantry"><rect x="24" y="40" width="152" height="5" fill="#a9c0ff"/><g id="fabHead"><rect x="90" y="30" width="20" height="16" rx="2" fill="#e0402a" stroke="#0b1430" stroke-width="1.5"/><path d="M97 46 h6 l-3 5z" fill="#ffffff"/></g></g>
+      <text x="100" y="164" text-anchor="middle" font-family="Geist Mono, monospace" font-size="7" fill="#a9c0ff" letter-spacing="1">BED 60°C · NOZZLE 210°C</text></svg>`;
+    if (fab.done) setProgress(1, w);
+  }
+  function refresh() {
+    $$('button', list).forEach((b, i) => b.classList.toggle('on', i === fab.i));
+    $$('button', sw).forEach((b) => b.classList.toggle('on', b.dataset.c === fab.color));
+    printBtn.disabled = fab.printing; collectBtn.disabled = !fab.done;
+    if (!fab.printing && !fab.done) { lcd.textContent = 'READY · ' + CAD_MODELS[fab.i].name.toUpperCase(); bar.style.width = '0'; setProgress(0, w); }
+    roomModel(); preview();
+  }
+  CAD_MODELS.forEach((m, i) => {
+    const b = document.createElement('button'); b.className = 'cad-item';
+    b.innerHTML = `<b>${m.name}</b><i>${m.note}</i>`;
+    b.onclick = () => { if (fab.printing) return; fab.i = i; fab.done = false; refresh(); };
+    list.appendChild(b);
+  });
+  const soon = document.createElement('div'); soon.className = 'cad-item soon'; soon.innerHTML = '<b>+ my CAD models</b><i>coming soon</i>'; list.appendChild(soon);
+  FILAMENT.forEach((c) => { const b = document.createElement('button'); b.dataset.c = c; b.style.background = c; b.setAttribute('aria-label', 'Filament color'); b.onclick = () => { if (fab.printing) return; fab.color = c; refresh(); }; sw.appendChild(b); });
+  $('.cad-files', w).innerHTML = CAD_FILES.map((f) => `<li><a href="${f.href}" download>↓ ${f.name}</a><i>${f.meta}</i></li>`).join('') + '<li><span>More CAD files coming soon</span><i>✦</i></li>';
+  printBtn.onclick = () => {
+    if (fab.printing) return;
+    fab.printing = true; fab.done = false;
+    goggles = true; $('#naviGoggles').setAttribute('opacity', 1); mood('focus');
+    say('Safety goggles: on. Printing!', 'focus', 2600);
+    $('#prnLcd').textContent = 'PRINT';
+    refresh();
+    const D = reduced ? 600 : 7000, t0 = performance.now();
+    (function step(now) {
+      const p = Math.max(0, Math.min(1, (now - t0) / D)), layer = p * 30, f = layer % 1;
+      const hx = (Math.floor(layer) % 2 ? 1 - f : f) * 2 - 1;
+      const live = wins.fab && wins.fab.el === w;
+      setProgress(p, live ? w : null);
+      $('#prnHead').setAttribute('transform', `translate(${(hx * 14).toFixed(1)} 0)`);
+      $('#prnGantry').setAttribute('transform', `translate(0 ${(440 - 30 * p - 411).toFixed(1)})`);
+      $('#prnLcd').textContent = Math.round(p * 100) + '%';
+      if (live) {
+        $('#fabHead', w).setAttribute('transform', `translate(${(hx * 34).toFixed(1)} 0)`);
+        $('#fabGantry', w).setAttribute('transform', `translate(0 ${(140 - 70 * p - 52).toFixed(1)})`);
+        bar.style.width = (p * 100).toFixed(0) + '%';
+        lcd.textContent = `PRINTING · LAYER ${Math.ceil(layer)}/30 · ${Math.round(p * 100)}%`;
+      }
+      if (p < 1) return requestAnimationFrame(step);
+      fab.printing = false; fab.done = true;
+      $('#prnHead').removeAttribute('transform'); $('#prnGantry').removeAttribute('transform');
+      $('#prnLcd').textContent = 'DONE';
+      goggles = false; $('#naviGoggles').setAttribute('opacity', 0);
+      say('Another successful print!', 'happy', 3000);
+      if (live) { lcd.textContent = 'DONE · collect your mini!'; $('#fabGantry', w).setAttribute('transform', 'translate(0 -20)'); printBtn.disabled = false; collectBtn.disabled = false; }
+    })(t0);
+  };
+  collectBtn.onclick = () => {
+    if (!fab.done) return;
+    const m = CAD_MODELS[fab.i];
+    minis.push({ model: m.model, img: m.img, color: fab.color }); minis = minis.slice(-6); keep('yurt-minis', minis);
+    fab.done = false; drawMinis();
+    $('#prnLcd').textContent = 'IDLE';
+    lcd.textContent = 'COLLECTED · it is on the shelf now';
+    setTimeout(refresh, 1400);
+    collectBtn.disabled = true;
+  };
+  refresh();
+};
+roomModel();

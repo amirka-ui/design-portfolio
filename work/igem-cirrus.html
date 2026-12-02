@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cirrus · BU iGEM 2026 — Amira Sagitkhan</title>
+  <meta name="description" content="Cirrus, Boston University iGEM 2026: open-source software that sizes, lays out and optimizes synthetic biology labs for the move to cloud labs. I led Human Practices and wrote Opentrons Flex protocols.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="case.css">
+  <link rel="stylesheet" href="igem/igem.css">
+</head>
+<body>
+  <div class="sparkles" aria-hidden="true">
+    <i style="left:6%;top:18%;--c:#e0402a"></i>
+    <i style="left:11%;top:46%;--c:#3d6fe0;--s:.7"></i>
+    <i style="right:7%;top:26%;--c:#3d6fe0"></i>
+    <i style="right:12%;top:58%;--c:#e0402a;--s:.7"></i>
+  </div>
+  <div class="col">
+    <nav class="top">
+      <a class="back" href="../index.html#work"><span class="arr">←</span><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 10 Q11 1 20 10"/><path d="M3 10 V16 H19 V10"/><path d="M2 10 H20"/><path class="door" d="M9 16 V12 H13 V16"/><path d="M11 4 V2"/></svg>Back to the yurt</a>
+      <a href="../index.html">Amira Sagitkhan</a>
+    </nav>
+
+    <header class="title">
+      <h1>Cirrus</h1>
+      <p class="summary">Open-source software that helps synthetic biology labs plan their move to cloud labs. You describe your protocols, equipment, budget and room, and Cirrus sizes the lab, lays out the benches and equipment, and returns a floor plan with a bill of materials.</p>
+      <dl class="meta">
+        <dt>Year</dt><dd>2026</dd>
+        <dt>Team</dt><dd>Boston University iGEM 2026 (CumuLab), hosted by the DAMP Lab</dd>
+        <dt>My role</dt><dd>Human Practices Team Leader · Opentrons Flex protocols</dd>
+        <dt>Stack</dt><dd>React, TypeScript, NestJS, GraphQL, MongoDB, MiniZinc, Opentrons API</dd>
+      </dl>
+      <div class="orn-rule" aria-hidden="true"></div>
+    </header>
+  </div>
+
+  <main class="col">
+    <figure class="logo-hero"><img src="igem/img/cirrus-logo-sm.png" alt="Cirrus logo"></figure>
+
+    <section>
+      <h2>The problem</h2>
+      <p>Setting up a biology lab is slow and expensive, and many labs end up crowded and underused: some instruments sit idle about 65% of the time. Cloud labs, where experiments run remotely on shared, automated equipment, could open access up, but commercial access can cost over $250,000, with one-year minimum contracts.</p>
+      <p>Our team set out to make that conversion easier. Cirrus helps new and existing labs design a cloud-lab-ready space, respecting the rules that matter in biology, such as biosafety level and one-way workflows that keep clean and contaminated work apart.</p>
+      <div class="pair">
+        <figure class="shot"><img src="igem/img/lab-before.jpg" alt="Illustration of a cluttered, irregular lab layout" loading="lazy"><figcaption>Before: an ad hoc lab layout.</figcaption></figure>
+        <figure class="shot"><img src="igem/img/lab-after.jpg" alt="Illustration of an organised, regular lab layout" loading="lazy"><figcaption>After: an organised cloud-lab layout.</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>My role</h2>
+      <p>Cirrus was a team effort. I led the Human Practices team and worked on lab automation at the DAMP Lab.</p>
+      <div class="role">
+        <div><b>Human Practices lead</b><p>I coordinated our stakeholder program: 15 meetings with biotech scientists, lab managers, safety officers, an architect, an automation company and faculty. These conversations shaped what Cirrus asks for and what it outputs.</p></div>
+        <div><b>Co-developer of Cirrus</b><p>I co-developed Cirrus with the software team, with the stakeholder feedback feeding into its features and roadmap.</p></div>
+        <div><b>Opentrons Flex automation</b><p>I developed Python protocols for the Opentrons Flex liquid-handling robot, including an automated BCA protein assay and a magnetic-bead plasmid miniprep. The miniprep protocol is published in Cirrus.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>How Cirrus works</h2>
+      <figure class="shot"><img src="igem/img/pipeline.jpg" alt="Pipeline diagram: Intake, Sizing, Layout Optimization, Report" loading="lazy"><figcaption>The four-stage pipeline.</figcaption></figure>
+      <ol class="steps">
+        <li><b>Intake.</b> A guided seven-question form: budget, biosafety level, biomaterials, protocols with runs per week, equipment by contamination zone, the room (drawn in a layout sandbox with doors and fixtures), and layout preferences.</li>
+        <li><b>Sizing.</b> Each protocol's weekly equipment time is summed per zone to work out how many of each instrument the lab needs, and from that, how much bench length each zone requires.</li>
+        <li><b>Layout optimization.</b> Benches are placed first, then equipment. A MiniZinc model with a large neighbourhood search minimises weekly walking distance between consecutive protocol steps, weighted by how often each protocol runs, while keeping each protocol inside its own zone.</li>
+        <li><b>Report.</b> Total budget, equipment and monthly consumable costs, an itemised bill of materials, linked protocols, and a zoned floor plan that exports as JSON.</li>
+      </ol>
+      <figure class="shot"><img src="igem/img/report-floor-plan.jpg" alt="Cirrus report screen showing a generated, zoned floor plan with layout settings" loading="lazy"><figcaption>Generated floor plan with contamination zones.</figcaption></figure>
+      <figure class="shot"><img src="igem/img/report-cost-bom.jpg" alt="Cirrus report screen with budget, cost breakdown chart and bill of materials" loading="lazy"><figcaption>Cost breakdown and bill of materials.</figcaption></figure>
+      <p class="src">Architecture: a React + TypeScript (Vite) frontend and a NestJS backend serving an Apollo GraphQL API over MongoDB. The optimizer runs in its own Docker container so long solves don't block other requests. Protocol steps come from the protocols.io API.</p>
+    </section>
+
+    <section>
+      <h2>Four engineering cycles</h2>
+      <ol class="cycles">
+        <li>
+          <span class="n">Cycle 1</span><h3>Rule-based layout</h3>
+          <p>A generator that placed benches purely from rules.</p>
+          <p class="out">The layouts followed the rules but weren't practical lab environments.</p>
+        </li>
+        <li>
+          <span class="n">Cycle 2</span><h3>Seed-based generator</h3>
+          <p>Hand-drawn “seed” labs in a sandbox, adapted to each user's room.</p>
+          <p class="out">Still not good enough. We dropped seed generation but kept the sandbox as the way users draw their room.</p>
+        </li>
+        <li>
+          <span class="n">Cycle 3</span><h3>Sizing plus MiniZinc layout</h3>
+          <p>Sizing split from layout, with MiniZinc placing benches back-to-back in bays.</p>
+          <p class="out">Much more realistic benches, but solve time grew from about 2 to 15 minutes.</p>
+        </li>
+        <li>
+          <span class="n">Cycle 4</span><h3>The Cirrus equipment optimizer</h3>
+          <p>MiniZinc repurposed to place equipment on the benches, minimising walking distance.</p>
+          <p class="out">Soft-constraint weights were hard to tune, so the objective was simplified to walking distance alone.</p>
+        </li>
+      </ol>
+      <div class="pair">
+        <figure class="shot"><img src="igem/img/cycle1-rules.jpg" alt="Cycle 1 rule-based bench placement inside a rectangular room" loading="lazy"><figcaption>Cycle 1: rule-based benches.</figcaption></figure>
+        <figure class="shot"><img src="igem/img/cycle2-seed.jpg" alt="Cycle 2 generated lab plan from a seed" loading="lazy"><figcaption>Cycle 2: seed-based plan.</figcaption></figure>
+      </div>
+      <figure class="shot"><img src="igem/img/cycle3-minizinc.jpg" alt="Cycle 3 MiniZinc bench placement in the sandbox" loading="lazy"><figcaption>Cycle 3: MiniZinc bench placement.</figcaption></figure>
+    </section>
+
+    <section>
+      <h2>Results</h2>
+      <div class="stats">
+        <div class="stat lead"><span class="v">60%</span><span class="k">Less weekly walking distance in a large test lab (1,158 ft saved, 240 s solve)</span></div>
+        <div class="stat"><span class="v">33.2%</span><span class="k">Saved after a 60 s solve, large lab</span></div>
+        <div class="stat"><span class="v">21.5%</span><span class="k">Saved in a small lab, 60 s solve</span></div>
+        <div class="stat"><span class="v">13%</span><span class="k">Small lab with fixed floor equipment, 60 s</span></div>
+      </div>
+      <figure class="shot"><img src="igem/img/walking-routes-240s.jpg" alt="Side-by-side original and optimized layouts with walking routes, 60.8% saved" loading="lazy"><figcaption>Original versus optimized layout, with protocol walking routes drawn in.</figcaption></figure>
+      <figure class="shot"><img src="igem/img/walking-by-zone.jpg" alt="Bar chart of walking distance by zone before and after optimization" loading="lazy"><figcaption>Walking distance by zone, before and after optimization.</figcaption></figure>
+      <p>Longer solves keep helping, but with diminishing returns: going from 240 s to 600 s saved only about 4% more, so the team made 240 s the default for large labs.</p>
+    </section>
+
+    <section>
+      <h2>Human Practices</h2>
+      <p>Our feedback came from experts rather than a survey of end users. Over 15 meetings, we talked with:</p>
+      <table class="tbl">
+        <thead><tr><th>Who</th><th>What we took away</th></tr></thead>
+        <tbody>
+          <tr><td>Rutgers, Merck, IOCB Boston, Multus</td><td>Size labs around staffing, support several optimization priorities, and make budgeting and inputs easier.</td></tr>
+          <tr><td>New England Biolabs (sponsor)</td><td>The layout sandbox lacked usability; fixtures and dimensions needed better input.</td></tr>
+          <tr><td>BU Environmental Health &amp; Safety, BU building management</td><td>Biosafety rules apply to whole labs; egress, fume hoods, fire safety and chemical inventory matter.</td></tr>
+          <tr><td>Noll &amp; Tam Architects</td><td>Lay labs out around workflow; respect door clearances and egress codes.</td></tr>
+          <tr><td>Opentrons</td><td>Where automated protocols tend to fail, which became an education worksheet and lesson series.</td></tr>
+          <tr><td>BU faculty: engineering, ethics, education</td><td>Equipment templates, layout simulation, data privacy, and limits on misuse.</td></tr>
+        </tbody>
+      </table>
+      <p>What changed as a result: equipment is now mapped to contamination zones so the generator can place it sensibly; Cirrus restricts its allowed outputs to limit misuse and shows a one-time safety disclaimer (“Cirrus is not a stand-in for an architect or safety official's approval”); and the rest became the roadmap for future versions.</p>
+    </section>
+
+    <section>
+      <h2>Lab automation on the Opentrons Flex</h2>
+      <p>The first automated BCA protein assay runs produced overflow readings and absorbances well above the manual results. The causes were tips and pipettes that were too large for the volumes, plus aspiration and dispensing that were too fast.</p>
+      <ul class="plain">
+        <li><b>Fix.</b> Switched to a 50 µL pipette with smaller tips for standards and samples, and slowed aspiration and dispensing.</li>
+        <li><b>Check.</b> A pipette accuracy test showed 2.86% average error on the 50 µL arm, versus 4.50% on the 1000 µL arm. A red food colouring retest gave near-identical absorbance curves.</li>
+        <li><b>Miniprep.</b> The magnetic-bead plasmid miniprep was run manually first (yields of about 19 to 41 ng/µL). Its automated version is published in Cirrus but hasn't been validated with reagents and cells yet.</li>
+      </ul>
+      <p class="src">The protocols are open source in the DAMP Lab's <a href="https://github.com/DAMPLAB/DAMP-Protocols/tree/main/opentrons_protocols" target="_blank" rel="noopener">DAMP-Protocols repository</a>.</p>
+    </section>
+
+    <section>
+      <h2>Limitations and next steps</h2>
+      <ul class="plain">
+        <li>Rooms must be rectangular, and floor-standing equipment can't be moved by the optimizer.</li>
+        <li>The optimizer finds a much better layout, not a provably optimal one, and doesn't yet model noise, heat, energy or light.</li>
+        <li>Only Opentrons and Hamilton automation systems are supported.</li>
+        <li>The automated BCA code still needs tuning, and the automated miniprep needs wet-lab validation.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Links</h2>
+      <div class="links">
+        <a class="lk" href="https://2026.igem.wiki/bostonu/" target="_blank" rel="noopener"><span class="lk-t">BU iGEM 2026 wiki</span><span class="lk-m">Full project documentation</span></a>
+        <a class="lk" href="https://gitlab.igem.org/2026/software/bostonu/cirrus-frontend" target="_blank" rel="noopener"><span class="lk-t">Cirrus frontend</span><span class="lk-m">iGEM GitLab · React, TypeScript</span></a>
+        <a class="lk" href="https://gitlab.igem.org/2026/software/bostonu/cirrus-backend" target="_blank" rel="noopener"><span class="lk-t">Cirrus backend</span><span class="lk-m">iGEM GitLab · NestJS, GraphQL, MiniZinc</span></a>
+      </div>
+      <p class="src">Figures from the Boston University iGEM 2026 wiki.</p>
+    </section>
+
+    <div class="orn-rule" aria-hidden="true"></div>
+    <footer>
+      <span>© 2026 Amira Sagitkhan</span>
+      <a href="../index.html#work">All work →</a>
+    </footer>
+  </main>
+</body>
+</html>

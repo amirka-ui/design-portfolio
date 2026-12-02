@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motor Speed Control — Amira Sagitkhan</title>
+  <meta name="description" content="ME 360 Electromechanical Design: a motor velocity profile that moves a free-standing bar 120 in out and back without tipping it, in a simulated 7.764 s.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="case.css">
+  <link rel="stylesheet" href="me360/me360.css">
+</head>
+<body>
+  <div class="sparkles" aria-hidden="true">
+    <i style="left:6%;top:18%;--c:#e0402a"></i>
+    <i style="left:11%;top:46%;--c:#3d6fe0;--s:.7"></i>
+    <i style="right:7%;top:26%;--c:#3d6fe0"></i>
+    <i style="right:12%;top:58%;--c:#e0402a;--s:.7"></i>
+  </div>
+  <div class="col">
+    <nav class="top">
+      <a class="back" href="../index.html#work"><span class="arr">←</span><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 10 Q11 1 20 10"/><path d="M3 10 V16 H19 V10"/><path d="M2 10 H20"/><path class="door" d="M9 16 V12 H13 V16"/><path d="M11 4 V2"/></svg>Back to the yurt</a>
+      <a href="../index.html">Amira Sagitkhan</a>
+    </nav>
+
+    <header class="title">
+      <h1>Motor Speed Control</h1>
+      <p class="summary">I designed a motor velocity profile that carries a free-standing bar 120 in out and back on a wheeled platform as fast as possible without tipping it over. My final profile completes the run in a simulated 7.764 s, with both contact edges of the bar staying in compression the whole time.</p>
+      <dl class="meta">
+        <dt>Year</dt><dd>2026</dd>
+        <dt>Course</dt><dd>ME 360 Electromechanical Design, Boston University</dd>
+        <dt>Scope</dt><dd>Individual simulation · team comparison · physical prototype in progress</dd>
+        <dt>Tools</dt><dd>SolidWorks Motion, Function Builder, CSV post-processing</dd>
+      </dl>
+      <div class="orn-rule" aria-hidden="true"></div>
+    </header>
+  </div>
+
+  <div class="wide">
+    <figure class="hero-vid">
+      <div class="vcrop"><video autoplay loop muted playsinline poster="me360/motion-study-poster.jpg">
+        <source src="me360/motion-study.mp4" type="video/mp4">
+      </video></div>
+      <figcaption>Final SolidWorks Motion study: the platform carries the bar 120 in out and back in 7.764 s without tipping it.</figcaption>
+    </figure>
+  </div>
+
+  <main class="col">
+    <section>
+      <h2>Overview and objectives</h2>
+      <p>The challenge is a classic motion-control trade-off. The bar is not attached to the platform. It only rests on it, so if the platform accelerates too hard the bar rocks onto one edge and tips. Faster is better, but only up to the point where one edge loses contact.</p>
+      <ul class="plain">
+        <li><b>Move</b> the platform 120 in (from −58 in to +62 in) and back to its start position.</li>
+        <li><b>Minimize</b> the total travel time.</li>
+        <li><b>Never tip the bar:</b> both the front and rear contact reactions between bar and platform must stay compressive for the entire run.</li>
+        <li><b>Command</b> the motion through a rotary motor on the wheels, so the profile has to be written as wheel angular velocity.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Key results</h2>
+      <div class="stats">
+        <div class="stat lead"><span class="v">7.764<small>s</small></span><span class="k">Simulated record time, out and back</span></div>
+        <div class="stat"><span class="v">±31.85<small>in/s²</small></span><span class="k">Platform acceleration, 1.0% under the tipping limit</span></div>
+        <div class="stat"><span class="v">61.8<small>in/s</small></span><span class="k">Peak platform speed</span></div>
+        <div class="stat"><span class="v">≥ 0.001<small>lbf</small></span><span class="k">Lowest contact reaction: the bar never lifts</span></div>
+      </div>
+      <p>My first profile ran right at the theoretical tipping limit (7.72 s, rounded from the 7.725 s minimum). The simulation showed that was too aggressive: the rear contact slipped into slight tension. I backed the acceleration off by 1%, which cost only 0.044 s and kept both contacts compressive throughout.</p>
+    </section>
+
+    <section>
+      <h2>Design process in five stages</h2>
+      <ol class="stages">
+        <li>
+          <h3>Build a simplified assembly</h3>
+          <p>I reduced the system to what matters for the dynamics: a floor, a platform, the bar, and four wheels. Parallel and coincident mates keep the platform on the floor, and the bar sits on the platform's centre.</p>
+          <div class="pair">
+            <figure class="shot"><img src="me360/img/simplified-assembly.png?v=2" alt="SolidWorks assembly of a tall bar standing on a small platform on a long floor plate" loading="lazy"><figcaption>Simplified assembly.</figcaption></figure>
+            <figure class="shot"><img src="me360/img/wheel-layout.png" alt="Top view of the platform with four wheels and the bar's footprint at the centre" loading="lazy"><figcaption>Top view: wheel layout and bar footprint.</figcaption></figure>
+          </div>
+          <figure class="shot vid"><div class="vcrop"><video autoplay loop muted playsinline preload="metadata" poster="me360/linear-test-poster.jpg"><source src="me360/linear-test.mp4" type="video/mp4"></video></div><figcaption>First motion check: the bar on a sliding block driven by a linear motor, before adding wheels.</figcaption></figure>
+        </li>
+        <li>
+          <h3>Make the tipping condition measurable</h3>
+          <p>Tipping is decided at the bar's two bottom edges, so I named the two edge mates <code>front reaction</code> and <code>rear reaction</code>. SolidWorks can then report the contact force at each edge over time. If either one drops below zero, the bar is being held down by the mate, which in reality means it lifts off.</p>
+          <div class="pair">
+            <figure class="shot"><img src="me360/img/mate-tree.png" alt="SolidWorks mate tree listing the front reaction and rear reaction mates between platform and bar" loading="lazy"><figcaption>Mate tree with the two named reaction mates.</figcaption></figure>
+            <figure class="shot"><img src="me360/img/static-reaction.png" alt="Early reaction force plot from setup runs" loading="lazy"><figcaption>Early reaction-force run while I set up the mates.</figcaption></figure>
+          </div>
+        </li>
+        <li>
+          <h3>Check the drive with a constant-speed test</h3>
+          <p>Before writing a profile, I drove the wheels with a constant rotary motor speed to confirm that the wheel rotation turned into the platform motion I expected. The platform held a steady 16 in/s.</p>
+          <figure class="shot vid"><div class="vcrop"><video autoplay loop muted playsinline preload="metadata" poster="me360/rotation-test-poster.jpg"><source src="me360/rotation-test.mp4" type="video/mp4"></video></div><figcaption>The wheeled platform under a constant rotary motor speed.</figcaption></figure>
+          <figure class="shot"><img src="me360/img/rotary-velocity-test.png" alt="Linear velocity plot holding steady at 16 in/s over one second" loading="lazy"><figcaption>Constant-speed rotary motor test: steady 16 in/s.</figcaption></figure>
+        </li>
+        <li>
+          <h3>Derive and enter the velocity profile</h3>
+          <p>I worked out the fastest profile on paper (below), converted platform speed to wheel speed, and entered it as data points in the SolidWorks Function Builder.</p>
+        </li>
+        <li>
+          <h3>Simulate, verify and revise</h3>
+          <p>I ran the motion study, exported both reaction forces to CSV, and checked their signs point by point. The first run failed by a tiny margin, so I revised the timing and verified again.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Theory and calculations</h2>
+      <h3 class="sub">Tipping limit</h3>
+      <p>Take the bar with weight <var>W</var>, base width <var>b</var>, and centre of mass at height <var>h</var> above the platform. When the platform accelerates at <var>a</var>, the bar's inertia shifts load from one edge to the other:</p>
+      <div class="eq">N<sub>1,2</sub> = <span class="frac"><span>W</span><span>2</span></span> ± <span class="frac"><span>W</span><span>g</span></span> · a · <span class="frac"><span>h</span><span>b</span></span></div>
+      <p>The lighter edge stays in contact only while <var>N</var> ≥ 0, which sets the maximum acceleration:</p>
+      <div class="eq">a<sub>max</sub> = g · <span class="frac"><span>b</span><span>2h</span></span> = <span class="frac"><span>386.09 in/s²</span><span>12</span></span> ≈ <b>32.17 in/s²</b></div>
+      <p>At this limit one edge carries the full weight and the other carries zero, which is exactly what the reaction plots show: about 0.434 lbf on one edge and roughly 0 on the other, swapping when the acceleration changes sign.</p>
+
+      <h3 class="sub">Fastest out-and-back time</h3>
+      <p>With acceleration capped, the fastest way to cover a distance from rest to rest is a triangular velocity profile: full acceleration to the midpoint, then full deceleration. For each 120 in leg:</p>
+      <div class="eq">t<sub>leg</sub> = 2 √<span class="ov">d / a<sub>max</sub></span> = 2 √<span class="ov">120 / 32.17</span> = 3.862 s</div>
+      <div class="eq">v<sub>peak</sub> = √<span class="ov">d · a<sub>max</sub></span> = 62.1 in/s</div>
+      <div class="eq">T<sub>min</sub> = 2 t<sub>leg</sub> = <b>7.725 s</b></div>
+
+      <h3 class="sub">From platform speed to motor speed</h3>
+      <p>The motor drives the wheels, so each velocity point becomes a wheel angular velocity:</p>
+      <div class="eq">ω = <span class="frac"><span>v</span><span>r</span></span> · <span class="frac"><span>180°</span><span>π</span></span></div>
+      <p>For the original profile this gave a peak of 1436.6 deg/s, reached at the midpoint of each leg.</p>
+
+      <h3 class="sub">Revised profile</h3>
+      <p>For a symmetric triangular profile over total time <var>T</var>, the acceleration and peak speed follow directly:</p>
+      <div class="eq">a = <span class="frac"><span>16 d</span><span>T²</span></span> = <span class="frac"><span>16 · 120</span><span>7.764²</span></span> = <b>31.85 in/s²</b> &nbsp;·&nbsp; v<sub>peak</sub> = <span class="frac"><span>4 d</span><span>T</span></span> = 61.8 in/s</div>
+    </section>
+
+    <section>
+      <h2>Motor velocity profile</h2>
+      <p>I entered the profile as five data points with linear interpolation: zero, peak, zero, negative peak, zero. Linear segments between the points give constant acceleration, which is the bang-bang shape the theory calls for.</p>
+      <figure class="shot"><img src="me360/img/initial-motor-builder.png" alt="SolidWorks Function Builder showing the triangular velocity profile with points at 0, 1.93, 3.86, 5.79 and 7.72 s" loading="lazy"><figcaption>Original profile in the Function Builder: velocity, constant ±745 deg/s² acceleration, and zero jerk between breakpoints.</figcaption></figure>
+      <table class="tbl">
+        <thead><tr><th>Point</th><th>Original</th><th>Revised</th><th>Wheel speed</th></tr></thead>
+        <tbody>
+          <tr><td>Start</td><td>0 s</td><td>0 s</td><td>0</td></tr>
+          <tr><td>Peak, outbound</td><td>1.93 s</td><td>1.941 s</td><td>+ω<sub>peak</sub></td></tr>
+          <tr><td>Turnaround</td><td>3.86 s</td><td>3.882 s</td><td>0</td></tr>
+          <tr><td>Peak, return</td><td>5.79 s</td><td>5.823 s</td><td>−ω<sub>peak</sub></td></tr>
+          <tr><td>Finish</td><td>7.72 s</td><td><b>7.764 s</b></td><td>0</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Original versus revised design</h2>
+      <table class="tbl">
+        <thead><tr><th></th><th>Original</th><th>Revised</th></tr></thead>
+        <tbody>
+          <tr><td>Total time</td><td>7.72 s</td><td><b>7.764 s</b></td></tr>
+          <tr><td>Acceleration</td><td>±32.22 in/s²</td><td>±31.85 in/s²</td></tr>
+          <tr><td>vs. tipping limit (32.17 in/s²)</td><td>0.13% over</td><td>1.0% under</td></tr>
+          <tr><td>Peak speed</td><td>62.2 in/s</td><td>61.8 in/s</td></tr>
+          <tr><td>Lowest contact reaction, during motion</td><td class="bad">−0.0016 lbf (tension)</td><td class="good">+0.0010 lbf (compression)</td></tr>
+          <tr><td>Bar stays down?</td><td class="bad">No, rear edge lifts</td><td class="good">Yes, for the full run</td></tr>
+        </tbody>
+      </table>
+      <figure class="shot"><img src="me360/img/initial-front-reaction.png" alt="Original front reaction: 0.4 lbf during acceleration, near zero during deceleration, 0.2 lbf at rest" loading="lazy"><figcaption>Original: front reaction.</figcaption></figure>
+      <figure class="shot"><img src="me360/img/initial-rear-reaction.png" alt="Original rear reaction: near zero during acceleration, 0.4 lbf during deceleration" loading="lazy"><figcaption>Original: rear reaction. It sits at, and slightly below, zero.</figcaption></figure>
+      <figure class="shot"><img src="me360/img/initial-velocity.png" alt="Original velocity profile, triangular, peaking at 62 in/s" loading="lazy"><figcaption>Original: velocity.</figcaption></figure>
+      <figure class="shot"><img src="me360/img/initial-acceleration.png" alt="Original acceleration, ±32 in/s² square wave" loading="lazy"><figcaption>Original: acceleration.</figcaption></figure>
+    </section>
+
+    <section>
+      <h2>Final simulation plots</h2>
+      <p>All five results from the revised motion study. The reaction plots use SolidWorks' negative-is-compression convention.</p>
+      <figure class="shot"><img src="me360/img/final-displacement.png" alt="Final displacement, from −58 in to 62 in and back" loading="lazy"><figcaption>1 · Displacement: −58 in → +62 in → −58 in.</figcaption></figure>
+      <figure class="shot"><img src="me360/img/final-velocity.png" alt="Final velocity, triangular profile peaking at ±61 in/s" loading="lazy"><figcaption>2 · Velocity: triangular, peaking at ±61.8 in/s.</figcaption></figure>
+      <figure class="shot"><img src="me360/img/final-acceleration.png" alt="Final acceleration, square wave at ±32 in/s²" loading="lazy"><figcaption>3 · Acceleration: constant ±31.85 in/s² segments.</figcaption></figure>
+      <figure class="shot"><img src="me360/img/final-reaction-plots.png" alt="Final rear (top) and front (bottom) reaction forces, both between 0 and −0.4 lbf" loading="lazy"><figcaption>4 and 5 · Rear reaction (top) and front reaction (bottom). Neither ever crosses into tension.</figcaption></figure>
+    </section>
+
+    <section>
+      <h2>Reaction force verification</h2>
+      <p>Reading plots by eye is not enough when the margin is a thousandth of a pound, so I exported both reactions from each run to CSV (201 samples, every 0.04 s) and checked them directly. Below, compression is plotted as positive for both runs.</p>
+      <figure class="chart" id="chartFull">
+        <div class="chart-head"><b>Contact reactions over the run</b><span class="legend"><span><i class="k front"></i>Front edge</span><span><i class="k rear"></i>Rear edge</span></span></div>
+        <div class="multiples">
+          <div class="cw" data-run="original" data-title="Original · 7.72 s"></div>
+          <div class="cw" data-run="revised" data-title="Revised · 7.764 s"></div>
+        </div>
+        <figcaption>Each edge alternates between carrying the full 0.434 lbf weight and carrying almost nothing. At rest, the load splits about 0.218 / 0.216 lbf.</figcaption>
+      </figure>
+      <figure class="chart" id="chartZoom">
+        <div class="chart-head"><b>The lighter-loaded edge, zoomed near zero</b><span class="legend"><span><i class="k orig"></i>Original</span><span><i class="k rev"></i>Revised</span></span></div>
+        <div class="cw" data-zoom></div>
+        <figcaption>The smaller of the two reactions at each instant. Below the zero line the mate is pulling the bar down, which means a real bar would lift. The original dips into tension during both acceleration phases; the revised profile stays above zero.</figcaption>
+      </figure>
+      <table class="tbl">
+        <thead><tr><th>CSV check</th><th>Original</th><th>Revised</th></tr></thead>
+        <tbody>
+          <tr><td>Samples in tension</td><td class="bad">95 of 201 (rear edge)</td><td class="good">0 of 201</td></tr>
+          <tr><td>Lowest front reaction, during motion</td><td>+0.0008 lbf</td><td>+0.0030 lbf</td></tr>
+          <tr><td>Lowest rear reaction, during motion</td><td class="bad">−0.0016 lbf</td><td>+0.0010 lbf</td></tr>
+          <tr><td>Front + rear (any instant)</td><td>0.434 lbf</td><td>0.434 lbf</td></tr>
+        </tbody>
+      </table>
+      <p class="note">The front + rear sum stays constant at the bar's weight in both runs, which confirms the two mates capture all of the vertical load.</p>
+    </section>
+
+    <section>
+      <h2>Design iterations and engineering decisions</h2>
+      <ul class="plain">
+        <li><b>Triangular profile, not trapezoidal.</b> With only an acceleration limit and no top-speed limit, any time spent coasting is wasted, so the fastest profile never cruises.</li>
+        <li><b>Named reaction mates.</b> Measuring the tipping condition directly at the two edges turned “did it tip?” into a number I could check, instead of watching the animation.</li>
+        <li><b>Data points over segments.</b> Entering five velocity points with linear interpolation made the profile exact and easy to retime. Changing the total time only meant moving four timestamps.</li>
+        <li><b>Constant-speed test first.</b> Checking the wheel-to-platform conversion at 16 in/s separated drive problems from profile problems before the real runs.</li>
+        <li><b>Trusting the CSV over the plot.</b> The original run looked fine at plot scale. Only the exported numbers showed the −0.0016 lbf tension.</li>
+        <li><b>A deliberate 1% margin.</b> Running exactly at the limit leaves no room for numerical error. I chose 1% because it fixed the sign everywhere for just 0.044 s.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Conclusions and simulation limitations</h2>
+      <p>The tipping limit, not the motor, sets the speed of this system. A triangular profile at just under <var>a</var><sub>max</sub> = <var>g</var>·<var>b</var>/(2<var>h</var>) gives the fastest safe run. My final simulated time is <strong>7.764 s</strong>, within 0.5% of the 7.725 s theoretical minimum, with both contacts verified compressive from the CSV data.</p>
+      <p>These are simulation results, and the model is idealized:</p>
+      <ul class="plain">
+        <li><b>Rigid bodies and mate contacts.</b> The reactions are mate forces, so the bar can't actually rock. Tension shows up as a negative number rather than visible tipping.</li>
+        <li><b>Instant acceleration changes.</b> The profile has step changes in acceleration. A real motor and driver can't do that, and the jerk would excite the bar.</li>
+        <li><b>No slip, friction losses, or compliance</b> at the wheels, floor or bar base.</li>
+        <li><b>Ideal motor.</b> No torque, current or voltage limits, and no controller tracking error.</li>
+        <li><b>Output sampling.</b> Results are reported every 0.04 s, so very short events between samples aren't captured.</li>
+      </ul>
+      <p>A physical build would need more than 1% margin to cover these effects.</p>
+    </section>
+
+    <section>
+      <h2>Final simulation video</h2>
+      <figure class="motion">
+        <video controls loop muted playsinline preload="metadata" poster="me360/motion-study-poster.jpg">
+          <source src="me360/motion-study.mp4" type="video/mp4">
+        </video>
+        <figcaption>Revised 7.764 s profile in SolidWorks Motion.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Downloads</h2>
+      <div class="downloads">
+        <a class="dl" href="me360/me360-solidworks-assembly.zip" download>
+          <span class="dl-t">SolidWorks assembly</span><span class="dl-m">ZIP · 2.2 MB · motion study, assembly and 4 parts</span>
+        </a>
+        <a class="dl" href="me360/data/front-reaction.csv" download><span class="dl-t">Front reaction, original</span><span class="dl-m">CSV · lbf, compression +</span></a>
+        <a class="dl" href="me360/data/rear-reaction.csv" download><span class="dl-t">Rear reaction, original</span><span class="dl-m">CSV · lbf, compression +</span></a>
+        <a class="dl" href="me360/data/front-reaction-verification.csv" download><span class="dl-t">Front reaction, revised</span><span class="dl-m">CSV · lbf, compression −</span></a>
+        <a class="dl" href="me360/data/rear-reaction-verification.csv" download><span class="dl-t">Rear reaction, revised</span><span class="dl-m">CSV · lbf, compression −</span></a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Team component</h2>
+      <p>Our team of four split the same problem two ways. Hawa and I modelled the bar in its regular orientation, while Gavin and Aleks rotated it 45° so it travels corner-first. Each of us built our own SolidWorks model with our own wheel size, which let us compare the two orientations side by side.</p>
+      <div class="tbl-wrap">
+      <table class="tbl team">
+        <thead><tr><th></th><th>Hawa</th><th class="me">Amira</th><th>Gavin</th><th>Aleks</th></tr></thead>
+        <tbody>
+          <tr><td>Bar orientation</td><td>Regular</td><td class="me">Regular</td><td>Diagonal</td><td>Diagonal</td></tr>
+          <tr><td>Wheel diameter</td><td>120 mm</td><td class="me">4.95 in</td><td>6 in</td><td>5.88 in</td></tr>
+          <tr><td>Wheel thickness</td><td>6 mm</td><td class="me">0.5 in</td><td>0.5 in</td><td>0.5 in</td></tr>
+          <tr><td>Tipping limit</td><td>32.17 in/s²</td><td class="me">32.17 in/s²</td><td>45.5 in/s²</td><td>45.5 in/s²</td></tr>
+          <tr><td>Acceleration used</td><td>28.83 in/s²</td><td class="me">31.85 in/s²</td><td>45.5 in/s²</td><td>45.5 in/s²</td></tr>
+          <tr><td>Full trip time</td><td>8.16 s</td><td class="me"><b>7.764 s</b></td><td>6.495 s</td><td>6.495 s</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 class="sub">Why the diagonal bar is faster</h3>
+      <p>Tipping depends on how far the bar's base reaches in the direction of travel. Turning the square bar 45° stretches that reach from half the side to half the diagonal, so it grows by √2, and so does the allowable acceleration:</p>
+      <div class="eq"><var>a</var><sub>diag</sub> = √2 · <var>a</var><sub>max</sub> = 1.414 × 32.17 ≈ <b>45.5 in/s²</b></div>
+      <p>For a triangular profile the trip time scales with 1/√<var>a</var>, so the time drops by a factor of 2<sup>1/4</sup>: from the 7.725 s minimum to <b>6.495 s</b>, about 16% faster. Our four independent models land on these values, which was a useful check on each of our setups. Wheel size doesn't change any of this. It only changes how fast the motor has to spin for the same platform motion.</p>
+      <h3 class="sub">Next: the physical prototype</h3>
+      <div class="pending">
+        <span class="badge">Coming soon</span>
+        <p>As a team, we decided to move forward with Gavin's design, the diagonal bar with the fastest simulated time of 6.495 s. We're building it as our physical prototype now. Stay tuned for the build and test results.</p>
+      </div>
+    </section>
+
+    <div class="orn-rule" aria-hidden="true"></div>
+    <footer>
+      <span>© 2026 Amira Sagitkhan</span>
+      <a href="../index.html#work">All work →</a>
+    </footer>
+  </main>
+
+  <div class="tip" id="tip" role="status" aria-live="polite" hidden></div>
+  <script src="me360/reactions.js"></script>
+  <script src="me360/charts.js"></script>
+</body>
+</html>
