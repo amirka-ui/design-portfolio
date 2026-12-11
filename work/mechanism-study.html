@@ -9,6 +9,23 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
   <link rel="stylesheet" href="case.css">
+  <style>
+    .synth .sy-box { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 14px; margin-top: 18px; }
+    .synth svg { display: block; width: 100%; height: auto; }
+    .sy-ctrl { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .sy-steps { display: flex; gap: 6px; }
+    .sy-steps button, .sy-pb { font: 13px var(--mono); width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+    .sy-steps button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .sy-play { display: flex; gap: 10px; align-items: center; flex: 1; min-width: 200px; max-width: 360px; }
+    .sy-play[hidden] { display: none; }
+    .sy-play input { flex: 1; accent-color: #e0402a; }
+    .sy-text { margin-top: 12px; min-height: 92px; }
+    .sy-text b { font-weight: 600; }
+    .sy-text p { margin: 4px 0 0; }
+    .sy-note { font-size: 13px; opacity: .6; margin-top: 8px; }
+    #sy text { font-family: var(--mono); font-size: 17px; }
+    #sy .lay { transition: opacity .35s; }
+  </style>
 </head>
 <body>
   <div class="sparkles" aria-hidden="true">
@@ -68,8 +85,25 @@
           <figure class="sketch wide-sketch"><img src="play/sketches/links.png" alt="SolidWorks model of the two arms of the linkage drawn over the box's starting position" loading="lazy"><figcaption>The two arms in SolidWorks: <var>b</var> (top) and <var>c</var> (bottom), over the box's starting position.</figcaption></figure>
         </li>
       </ol>
+    </section>
 
-
+    <section class="synth" id="synth">
+      <h2>See the method step by step</h2>
+      <p>An interactive version of my Math Illustrations construction. Click through the five steps, then press play to watch the finished linkage move the box.</p>
+      <div class="sy-box">
+        <svg id="sy" viewBox="0 0 720 480" role="img" aria-label="Interactive diagram of three-position synthesis for the four-bar linkage"></svg>
+        <div class="sy-ctrl">
+          <div class="sy-steps" role="tablist">
+            <button data-s="1" role="tab">1</button><button data-s="2" role="tab">2</button><button data-s="3" role="tab">3</button><button data-s="4" role="tab">4</button><button data-s="5" role="tab">5</button>
+          </div>
+          <div class="sy-play" hidden>
+            <button id="syPlay" class="sy-pb" aria-label="Play">▶</button>
+            <input id="syT" type="range" min="0" max="1000" value="0" aria-label="Move the linkage">
+          </div>
+        </div>
+        <div class="sy-text" aria-live="polite"><b id="syH"></b><p id="syP"></p></div>
+      </div>
+      <p class="sy-note">Drawn from my sketch coordinates. Red belongs to point A, blue to point B.</p>
     </section>
 
     <div class="orn-rule" aria-hidden="true"></div>
@@ -78,5 +112,135 @@
       <a href="../index.html#work">All work →</a>
     </footer>
   </main>
+<script>
+(() => {
+  const svg = document.getElementById('sy'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg', RED = '#e0402a', BLUE = '#3d6fe0', INK = '#161616';
+  // positions of points A and B on the box, from the Math Illustrations sketch (units of the sketch)
+  const A = [[0, -2.7], [-1.30, -1.65], [2.1, 0]], B = [[0, 0], [0.18, 0.58], [4.8, 0]];
+  const T = 0.3; // drawn box thickness
+  const X = x => (x + 2.4) * 80, Y = y => (2.6 - y) * 80;
+  const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; };
+  const layer = n => el('g', { class: 'lay', 'data-l': n });
+  const sub = ['', '₁', '₂', '₃'];
+  const circum = ([a, b, c]) => {
+    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+    const s = p => p[0] * p[0] + p[1] * p[1];
+    return [(s(a) * (b[1] - c[1]) + s(b) * (c[1] - a[1]) + s(c) * (a[1] - b[1])) / d,
+            (s(a) * (c[0] - b[0]) + s(b) * (a[0] - c[0]) + s(c) * (b[0] - a[0])) / d];
+  };
+  const G = circum(A), O = circum(B), dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const c = dist(G, A[0]), b = dist(O, B[0]), L = dist(A[0], B[0]);
+  const boxPts = (a, p) => { const d = dist(a, p), ux = (p[0] - a[0]) / d, uy = (p[1] - a[1]) / d, nx = -uy * T, ny = ux * T;
+    return [a, p, [p[0] + nx, p[1] + ny], [a[0] + nx, a[1] + ny]].map(q => X(q[0]) + ',' + Y(q[1])).join(' '); };
+  const dot = (p, col, g, r = 4.5) => el('circle', { cx: X(p[0]), cy: Y(p[1]), r, fill: col }, g);
+  const label = (p, txt, col, g, dx = 8, dy = -8) => { const t = el('text', { x: X(p[0]) + dx, y: Y(p[1]) + dy, fill: col }, g); t.textContent = txt; return t; };
+  const line = (p, q, at, g) => el('line', Object.assign({ x1: X(p[0]), y1: Y(p[1]), x2: X(q[0]), y2: Y(q[1]) }, at), g);
+
+  // obstacle
+  const base = layer(0);
+  el('rect', { x: X(0), y: Y(0), width: X(6.6) - X(0), height: Y(-3.4) - Y(0), fill: '#f6eeeb', stroke: '#e2d4cf' }, base);
+  label([3.6, -2.2], 'obstacle', '#b9a7a1', base, 0, 0);
+
+  // 1: start and finish poses
+  const l1 = layer(1);
+  [0, 2].forEach(i => { el('polygon', { points: boxPts(A[i], B[i]), fill: 'rgba(61,111,224,.18)', stroke: BLUE, 'stroke-width': 1.5 }, l1);
+    dot(A[i], RED, l1); dot(B[i], BLUE, l1); });
+  label(A[0], 'A' + sub[1], RED, l1, -26, 4); label(B[0], 'B' + sub[1], BLUE, l1, -26, -6);
+  label(A[2], 'A' + sub[3], RED, l1, -6, -12); label(B[2], 'B' + sub[3], BLUE, l1, -6, -12);
+  label([-2.1, -3.15], 'start', '#888', l1, 0, 0); label([4.9, 0.9], 'finish', '#888', l1, 0, 0);
+
+  // 2: middle pose
+  const l2 = layer(2);
+  el('polygon', { points: boxPts(A[1], B[1]), fill: 'none', stroke: BLUE, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, l2);
+  dot(A[1], RED, l2); dot(B[1], BLUE, l2);
+  label(A[1], 'A' + sub[2], RED, l2, -28, 4); label(B[1], 'B' + sub[2], BLUE, l2, 8, -6);
+
+  // 3: chords + perpendicular bisectors
+  const l3 = layer(3);
+  const bis = (P, col) => [[0, 1], [1, 2]].forEach(([i, j]) => {
+    const p = P[i], q = P[j], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], d = dist(p, q), nx = -(q[1] - p[1]) / d, ny = (q[0] - p[0]) / d;
+    line(p, q, { stroke: col, 'stroke-width': 1, opacity: .5 }, l3);
+    line([m[0] - nx * 9, m[1] - ny * 9], [m[0] + nx * 9, m[1] + ny * 9], { stroke: col, 'stroke-width': 1.2, 'stroke-dasharray': '2 4' }, l3);
+    el('rect', { x: X(m[0]) - 3, y: Y(m[1]) - 3, width: 6, height: 6, fill: '#fff', stroke: col }, l3);
+  });
+  bis(A, RED); bis(B, BLUE);
+
+  // 4: fixed pivots and their circles
+  const l4 = layer(4);
+  el('circle', { cx: X(G[0]), cy: Y(G[1]), r: c * 80, fill: 'none', stroke: RED, opacity: .45, 'stroke-dasharray': '6 5' }, l4);
+  el('circle', { cx: X(O[0]), cy: Y(O[1]), r: b * 80, fill: 'none', stroke: BLUE, opacity: .45, 'stroke-dasharray': '6 5' }, l4);
+  const pivot = (p, col, txt, dx, dy) => { el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 7, fill: '#fff', stroke: col, 'stroke-width': 2.5 }, l4); const t = label(p, txt, col, l4, dx, dy); t.setAttribute('font-weight', '600'); return t; };
+  pivot(G, RED, 'G', -22, 18); const ob = pivot(O, BLUE, 'O', 10, 18); const ts = el('tspan', { 'baseline-shift': 'sub', 'font-size': '12' }, ob); ts.textContent = 'B';
+
+  // 5: the moving four-bar
+  const l5 = layer(5);
+  line(G, O, { stroke: '#999', 'stroke-width': 3, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round' }, l5);
+  const mBox = el('polygon', { fill: 'rgba(61,111,224,.35)', stroke: BLUE, 'stroke-width': 2 }, l5);
+  const armC = el('line', { stroke: RED, 'stroke-width': 5, 'stroke-linecap': 'round' }, l5);
+  const armB = el('line', { stroke: BLUE, 'stroke-width': 5, 'stroke-linecap': 'round' }, l5);
+  const jA = el('circle', { r: 5, fill: '#fff', stroke: INK, 'stroke-width': 2 }, l5), jB = el('circle', { r: 5, fill: '#fff', stroke: INK, 'stroke-width': 2 }, l5);
+  [G, O].forEach(p => el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 6, fill: INK }, l5));
+  const lc = label(G, 'c', RED, l5, 0, 0), lb = label(O, 'b', BLUE, l5, 0, 0), la = label(G, 'a', BLUE, l5, 0, 0);
+
+  const t0 = Math.atan2(A[0][1] - G[1], A[0][0] - G[0]), t2 = Math.atan2(A[2][1] - G[1], A[2][0] - G[0]);
+  const span = -(((t0 - t2) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); // clockwise, through the middle pose
+  const solve = u => { // pose of the linkage at progress u (0..1)
+    const sweeps = []; let prev = B[0], a, q;
+    const n = Math.max(1, Math.round(u * 200));
+    for (let i = 0; i <= n; i++) {
+      const th = t0 + span * (u * i / n); a = [G[0] + c * Math.cos(th), G[1] + c * Math.sin(th)];
+      const d = dist(a, O), m = (L * L - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L * L - m * m));
+      const ex = (O[0] - a[0]) / d, ey = (O[1] - a[1]) / d, mx = a[0] + m * ex, my = a[1] + m * ey;
+      const s1 = [mx - h * ey, my + h * ex], s2 = [mx + h * ey, my - h * ex];
+      q = dist(s1, prev) < dist(s2, prev) ? s1 : s2; prev = q;
+    }
+    return [a, q];
+  };
+  const mid = (p, q, g, e) => { e.setAttribute('x', (X(p[0]) + X(q[0])) / 2 + 6); e.setAttribute('y', (Y(p[1]) + Y(q[1])) / 2 - 6); };
+  const draw = u => {
+    const [a, q] = solve(u);
+    mBox.setAttribute('points', boxPts(a, q));
+    const set = (e, p, r) => { e.setAttribute('x1', X(p[0])); e.setAttribute('y1', Y(p[1])); e.setAttribute('x2', X(r[0])); e.setAttribute('y2', Y(r[1])); };
+    set(armC, G, a); set(armB, O, q);
+    jA.setAttribute('cx', X(a[0])); jA.setAttribute('cy', Y(a[1])); jB.setAttribute('cx', X(q[0])); jB.setAttribute('cy', Y(q[1]));
+    mid(G, a, l5, lc); mid(O, q, l5, lb); mid(a, q, l5, la);
+  };
+
+  const STEPS = [
+    ['1 · Start and finish', 'The box has to go from standing upright against the wall to lying flat on top. I pick two points on it, A and B, and mark where they are at the start (A₁, B₁) and at the finish (A₃, B₃).'],
+    ['2 · Add a middle position', 'Start and finish alone don\'t say which way the box travels. A third, in-between position (dashed) steers it out and around the corner of the obstacle instead of through it.'],
+    ['3 · Perpendicular bisectors', 'Join the three positions of A with straight lines. Each line\'s perpendicular bisector (dotted) is the set of points that are equally far from both of its ends. I do the same for B.'],
+    ['4 · Find the fixed pivots', 'Where A\'s two bisectors cross is the only point that is the same distance from all three positions of A, so a circle around it passes through all three. That point is pivot G. The same construction for B gives pivot O<sub>B</sub>.'],
+    ['5 · Build the four-bar', 'Arm c pins A to G, and arm b pins B to O<sub>B</sub>. With the box (a) and the fixed ground between the pivots, that makes four links. Press play: turning one arm carries the box through all three positions without hitting the obstacle.'],
+  ];
+  const btns = [...svg.parentElement.querySelectorAll('.sy-steps button')], play = svg.parentElement.querySelector('.sy-play');
+  const slider = document.getElementById('syT'), pb = document.getElementById('syPlay');
+  let step = 1, raf = 0;
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; pb.textContent = '▶'; pb.setAttribute('aria-label', 'Play'); };
+  const animate = () => {
+    if (raf) return stop();
+    let u = +slider.value / 1000; if (u >= 1) u = 0;
+    pb.textContent = '❚❚'; pb.setAttribute('aria-label', 'Pause');
+    let last = performance.now();
+    const tick = now => { u = Math.min(1, u + (now - last) / 3500); last = now; slider.value = u * 1000; draw(u); if (u < 1) raf = requestAnimationFrame(tick); else stop(); };
+    raf = requestAnimationFrame(tick);
+  };
+  const go = s => {
+    step = s; stop();
+    svg.querySelectorAll('.lay').forEach(g => { const n = +g.dataset.l;
+      let o = n <= s ? 1 : 0; if (s === 5 && (n === 3 || n === 4)) o = .18; if (s === 5 && n === 1) o = .35; if (s === 5 && n === 2) o = .5;
+      g.style.opacity = o; g.style.visibility = o ? 'visible' : 'hidden'; });
+    btns.forEach(btn => btn.setAttribute('aria-selected', +btn.dataset.s === s));
+    document.getElementById('syH').textContent = STEPS[s - 1][0]; document.getElementById('syP').innerHTML = STEPS[s - 1][1];
+    play.hidden = s !== 5;
+    if (s === 5) { slider.value = 0; draw(0); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) animate(); }
+  };
+  btns.forEach(btn => btn.addEventListener('click', () => go(+btn.dataset.s)));
+  slider.addEventListener('input', () => { stop(); draw(+slider.value / 1000); });
+  pb.addEventListener('click', animate);
+  draw(0); go(1);
+})();
+</script>
 </body>
 </html>

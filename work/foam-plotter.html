@@ -9,6 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
   <link rel="stylesheet" href="case.css">
+  <style>
+    figure.dof { margin-top: 28px; }
+    .dof-svg { display: block; width: 100%; max-width: 620px; height: auto; margin: 0 auto; }
+    .dof-key { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; font-size: 15px; }
+    .dof-key li { display: grid; grid-template-columns: 12px 42px 1fr; align-items: baseline; gap: 8px; }
+    .dof-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; transform: translateY(1px); }
+    .dof-key b { font-family: var(--mono); font-weight: 600; }
+  </style>
 </head>
 <body>
   <div class="sparkles" aria-hidden="true">
@@ -24,14 +32,14 @@
 
     <header class="title">
       <h1>Foam Plotter</h1>
-      <p class="summary">A pen plotter built from foam board over two class sessions. We first made a single lead-screw axis, then added a second axis under it and a pen on top, and it drew squares and a dinosaur from G-code.</p>
+      <p class="summary">A drawing machine made mostly from foam board in two class sessions. Motors move a pen left and right and the paper forward and back, so together they can draw any shape, from simple squares to a dinosaur.</p>
       <dl class="meta">
         <dt>Year</dt><dd>2026</dd>
         <dt>Course</dt><dd>ME 360 Electromechanical Design, Boston University</dd>
         <dt>Type</dt><dd>Foam plotter exercise, team</dd>
-        <dt>Motion</dt><dd>2 degrees of freedom, X and Y, plus a pen holder on the carriage</dd>
+        <dt>Motion</dt><dd>2 degrees of freedom: X (across) and Y (forward and back)</dd>
         <dt>Parts</dt><dd>NEMA 17 steppers, flexible couplings, lead screws and brass nuts, pillow-block bearings, aluminium extrusion, foam board, wood blocks</dd>
-        <dt>Control</dt><dd>RAMPS board, Repetier-Host</dd>
+        <dt>Control</dt><dd>RAMPS motor-driver board, Repetier-Host software</dd>
       </dl>
       <div class="orn-rule" aria-hidden="true"></div>
     </header>
@@ -46,23 +54,24 @@
   <main class="col">
     <section>
       <h2>Overview</h2>
-      <p>The exercise was to turn the rotation of a motor into straight-line motion with quick materials, then combine two of those axes into a machine that draws. We built one axis in the first session and the full plotter in the second.</p>
+      <p>Motors spin, but a drawing machine needs to move in straight lines. The exercise was to solve that with cheap, quick materials, then combine two straight-line movers into a machine that draws, the same idea used inside 3D printers and CNC machines.</p>
+      <p>We built one moving axis in the first session and the full plotter in the second.</p>
     </section>
 
     <figure>
       <div class="img r43"><img src="foam/whiteboard.jpg" alt="Whiteboard sketch of the motor, coupling, lead screw, carriage and bearing, with heights d1, d and d2" loading="lazy"></div>
-      <figcaption>The plan sketched in class: motor, coupling, lead screw, the nut inside the carriage, and the end bearing. The motor shaft, nut and bearing must all sit at the same height, d₁ = d = d₂. On the right, two axes crossed to make the plotter.</figcaption>
+      <figcaption>The plan sketched in class. Top: motor, coupling, screw, the moving block and the end support. Middle: the key rule, everything must sit at the same height (d₁ = d = d₂) or the screw bends and jams. Right: two axes crossed to make the plotter.</figcaption>
     </figure>
 
     <section>
-      <h2>One axis: how it moves</h2>
+      <h2>How one axis turns spinning into sliding</h2>
       <ol class="steps">
-        <li><b>Motor.</b> A NEMA 17 stepper turns the shaft.</li>
-        <li><b>Coupling.</b> A flexible coupling joins the motor shaft to the lead screw and absorbs small misalignment.</li>
-        <li><b>Lead screw and nut.</b> The brass nut is fixed inside the foam carriage, so it cannot spin with the screw. As the screw turns, the nut and carriage travel along it.</li>
-        <li><b>Bearing.</b> A pillow-block bearing holds the far end of the screw, so it turns freely without sagging.</li>
+        <li><b>NEMA 17 stepper motor.</b> A stepper is a motor that turns in small, exact steps instead of spinning freely, so the computer always knows exactly how far it has moved. NEMA 17 is its standard size, a 1.7 inch square face, the same motor used in most desktop 3D printers.</li>
+        <li><b>Coupling.</b> A short flexible connector between the motor and the screw. It forgives small misalignments that would otherwise make the screw wobble.</li>
+        <li><b>Lead screw and nut.</b> The heart of it. Picture a bolt with a nut on it: if you hold the nut so it can't spin and turn the bolt, the nut travels along it. Our brass nut is glued inside a foam block, the carriage, so every turn of the screw slides the block a fixed distance.</li>
+        <li><b>Bearing.</b> A support at the far end that lets the screw spin smoothly without sagging.</li>
       </ol>
-      <p>The carriage can only slide along the screw, so each axis has one degree of freedom.</p>
+      <p>The carriage can only move one way, back and forth along the screw. Engineers call that one degree of freedom: one independent direction of motion.</p>
     </section>
 
     <figure>
@@ -70,16 +79,16 @@
         <div class="img r34"><img src="foam/motor.jpg" alt="The NEMA 17 stepper motor" loading="lazy"></div>
         <div class="img r34"><img src="foam/parts.jpg" alt="The flexible coupling, brass lead-screw nut, pillow-block bearing and power supply" loading="lazy"></div>
       </div>
-      <figcaption>The parts: stepper motor, flexible coupling, brass nut and pillow-block bearing.</figcaption>
+      <figcaption>The parts: NEMA 17 stepper motor, flexible coupling, brass nut and bearing.</figcaption>
     </figure>
 
     <section>
       <h2>Session 1: building the first axis</h2>
       <ol class="steps">
-        <li><b>Cut the base.</b> We measured and cut foam board for the base and the rails the carriage sits on.</li>
-        <li><b>Build the carriage.</b> We glued foam squares into a 2.5 in block around the brass nut.</li>
-        <li><b>Line it up.</b> We set the motor and the bearing so the motor shaft, the nut and the bearing were at the same height, so the screw runs straight and doesn't bind.</li>
-        <li><b>Drive it.</b> We wired the stepper to a RAMPS board and ran the carriage along the screw from the laptop.</li>
+        <li><b>Cut the base.</b> We measured and cut foam board for the base and the rails the carriage slides on.</li>
+        <li><b>Build the carriage.</b> We glued foam squares into a 2.5 in cube around the brass nut.</li>
+        <li><b>Line it up.</b> The hardest part. The motor, the nut and the bearing had to sit at exactly the same height. Even a small offset bends the screw, and it jams instead of turning.</li>
+        <li><b>Drive it.</b> We wired the motor to a RAMPS board, a controller that turns commands from the laptop into motor steps, and ran the carriage along the screw.</li>
       </ol>
     </section>
 
@@ -96,31 +105,40 @@
         <source src="foam/axis-test.mp4" type="video/mp4">
         Your browser can't play this video. <a href="foam/axis-test.mp4">Download it instead.</a>
       </video>
-      <figcaption>The first axis driven by its stepper through the RAMPS board.</figcaption>
+      <figcaption>The first axis moving under motor control.</figcaption>
     </figure>
 
     <section>
       <h2>Session 2: two axes and a pen</h2>
       <ol class="steps">
-        <li><b>Y axis.</b> A second lead-screw axis, built the same way, carries a flat bed with the paper on it.</li>
-        <li><b>X axis.</b> The first axis was mounted on aluminium extrusion and raised on wood blocks so it bridges across the Y axis.</li>
-        <li><b>Pen.</b> A red Sharpie sits in an orange printed holder on a third stepper on the X carriage.</li>
-        <li><b>Control.</b> The steppers run from a RAMPS board, and Repetier-Host on the laptop sends the G-code.</li>
+        <li><b>Y axis, the paper.</b> A second axis, built the same way, slides a flat bed with the paper on it forward and back.</li>
+        <li><b>X axis, the pen.</b> The first axis was stiffened with an aluminium rail and lifted on wood blocks, so it bridges over the paper like a gantry.</li>
+        <li><b>Pen.</b> A red Sharpie sits in an orange 3D-printed holder on the X carriage.</li>
+        <li><b>Control.</b> A drawing is turned into G-code, a list of coordinates like "go to X 20, Y 35". Repetier-Host on the laptop sends those lines to the board, which moves both motors at once.</li>
       </ol>
-      <p>X moves the pen across, and Y moves the paper underneath it, so together they can reach any point on the page.</p>
+      <p>X moves the pen across, Y moves the paper under it. Combining the two, like longitude and latitude on a map, lets the pen reach any point on the page, so any line or curve is just many small X and Y moves at once.</p>
     </section>
+
+    <figure class="dof">
+      <svg class="dof-svg" viewBox="-75 114 745 526" role="img" aria-label="Sketch of the foam plotter with its two degrees of freedom, X and Y"><defs><marker id="he0402a" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e0402a"/></marker><marker id="h3d6fe0" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3d6fe0"/></marker></defs><g font-family="Geist, system-ui, sans-serif"><polygon points="295.4,220.0 615.8,405.0 269.4,605.0 -51.1,420.0" fill="#f3e7d3" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="615.8,415.0 269.4,615.0 269.4,605.0 615.8,405.0" fill="#e6d6bb" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="-51.1,430.0 269.4,615.0 269.4,605.0 -51.1,420.0" fill="#dcc9a8" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="433.9,304.0 485.9,334.0 182.8,509.0 130.8,479.0" fill="#ffffff" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="485.9,340.0 182.8,515.0 182.8,509.0 485.9,334.0" fill="#f1f1ee" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="130.8,485.0 182.8,515.0 182.8,509.0 130.8,479.0" fill="#e4e4e0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="446.0,291.0 466.8,303.0 451.2,312.0 430.5,300.0" fill="#e4e7ec" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="466.8,327.0 451.2,336.0 451.2,312.0 466.8,303.0" fill="#cfd4db" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="430.5,324.0 451.2,336.0 451.2,312.0 430.5,300.0" fill="#c2c8d0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="321.3,241.0 364.6,266.0 312.7,296.0 269.4,271.0" fill="#ecd8b4" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="364.6,290.0 312.7,320.0 312.7,296.0 364.6,266.0" fill="#dcc193" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="269.4,295.0 312.7,320.0 312.7,296.0 269.4,271.0" fill="#cfb07c" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="321.3,217.0 364.6,242.0 312.7,272.0 269.4,247.0" fill="#ecd8b4" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="364.6,266.0 312.7,296.0 312.7,272.0 364.6,242.0" fill="#dcc193" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="269.4,271.0 312.7,296.0 312.7,272.0 269.4,247.0" fill="#cfb07c" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="299.7,207.5 559.5,357.5 524.9,377.5 265.0,227.5" fill="#e4e7ec" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="559.5,369.5 524.9,389.5 524.9,377.5 559.5,357.5" fill="#cfd4db" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="265.0,239.5 524.9,389.5 524.9,377.5 265.0,227.5" fill="#c2c8d0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="299.7,201.5 559.5,351.5 524.9,371.5 265.0,221.5" fill="#ffffff" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="559.5,357.5 524.9,377.5 524.9,371.5 559.5,351.5" fill="#f1f1ee" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="265.0,227.5 524.9,377.5 524.9,371.5 265.0,221.5" fill="#e4e4e0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="267.6,156.0 297.1,173.0 267.6,190.0 238.2,173.0" fill="#3a3a3a" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="297.1,207.0 267.6,224.0 267.6,190.0 297.1,173.0" fill="#2b2b2b" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="238.2,207.0 267.6,224.0 267.6,190.0 238.2,173.0" fill="#222" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="287.6,189.5 301.4,197.5 291.0,203.5 277.2,195.5" fill="#e4e7ec" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="301.4,209.5 291.0,215.5 291.0,203.5 301.4,197.5" fill="#cfd4db" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="277.2,207.5 291.0,215.5 291.0,203.5 277.2,195.5" fill="#c2c8d0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><line x1="296.2" y1="206.5" x2="526.6" y2="339.5" stroke="#555" stroke-width="4" /><polygon points="536.1,321.0 550.0,329.0 530.9,340.0 517.1,332.0" fill="#e4e7ec" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="550.0,355.0 530.9,366.0 530.9,340.0 550.0,329.0" fill="#cfd4db" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="517.1,358.0 530.9,366.0 530.9,340.0 517.1,332.0" fill="#c2c8d0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="520.5,356.0 563.8,381.0 511.9,411.0 468.6,386.0" fill="#ecd8b4" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="563.8,405.0 511.9,435.0 511.9,411.0 563.8,381.0" fill="#dcc193" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="468.6,410.0 511.9,435.0 511.9,411.0 468.6,386.0" fill="#cfb07c" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="520.5,332.0 563.8,357.0 511.9,387.0 468.6,362.0" fill="#ecd8b4" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="563.8,381.0 511.9,411.0 511.9,387.0 563.8,357.0" fill="#dcc193" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="468.6,386.0 511.9,411.0 511.9,387.0 468.6,362.0" fill="#cfb07c" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="409.7,222.0 447.8,244.0 414.9,263.0 376.8,241.0" fill="#ffffff" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="447.8,288.0 414.9,307.0 414.9,263.0 447.8,244.0" fill="#f1f1ee" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="376.8,285.0 414.9,307.0 414.9,263.0 376.8,241.0" fill="#e4e4e0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="391.5,249.5 398.4,253.5 388.0,259.5 381.1,255.5" fill="#e3c169" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="398.4,265.5 388.0,271.5 388.0,259.5 398.4,253.5" fill="#cfa94c" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="381.1,267.5 388.0,271.5 388.0,259.5 381.1,255.5" fill="#b8923a" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="407.9,199.0 435.7,215.0 409.7,230.0 382.0,214.0" fill="#3a3a3a" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="435.7,245.0 409.7,260.0 409.7,230.0 435.7,215.0" fill="#2b2b2b" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="382.0,244.0 409.7,260.0 409.7,230.0 382.0,214.0" fill="#222" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><line x1="440.9" y1="318.0" x2="174.1" y2="472.0" stroke="#555" stroke-width="4" /><polygon points="312.7,360.0 347.3,380.0 312.7,400.0 278.0,380.0" fill="#ffffff" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="347.3,404.0 312.7,424.0 312.7,400.0 347.3,380.0" fill="#f1f1ee" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="278.0,404.0 312.7,424.0 312.7,400.0 278.0,380.0" fill="#e4e4e0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="333.5,370.0 340.4,374.0 333.5,378.0 326.5,374.0" fill="#e3c169" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="340.4,386.0 333.5,390.0 333.5,378.0 340.4,374.0" fill="#cfa94c" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="326.5,386.0 333.5,390.0 333.5,378.0 326.5,374.0" fill="#b8923a" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="325.7,308.5 429.6,368.5 299.7,443.5 195.8,383.5" fill="#ffffff" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="429.6,372.5 299.7,447.5 299.7,443.5 429.6,368.5" fill="#f1f1ee" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="195.8,387.5 299.7,447.5 299.7,443.5 195.8,383.5" fill="#e4e4e0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="325.7,318.0 412.3,368.0 299.7,433.0 213.1,383.0" fill="#fff" stroke="#bbb" stroke-width="1"/><line x1="316.1" y1="323.4" x2="402.7" y2="373.4" stroke="#c9d6ee" stroke-width="0.8" /><line x1="306.6" y1="328.9" x2="393.2" y2="378.9" stroke="#c9d6ee" stroke-width="0.8" /><line x1="297.1" y1="334.4" x2="383.7" y2="384.4" stroke="#c9d6ee" stroke-width="0.8" /><line x1="287.6" y1="339.9" x2="374.2" y2="389.9" stroke="#c9d6ee" stroke-width="0.8" /><line x1="278.0" y1="345.4" x2="364.6" y2="395.4" stroke="#c9d6ee" stroke-width="0.8" /><line x1="268.5" y1="350.9" x2="355.1" y2="400.9" stroke="#c9d6ee" stroke-width="0.8" /><line x1="259.0" y1="356.4" x2="345.6" y2="406.4" stroke="#c9d6ee" stroke-width="0.8" /><line x1="249.5" y1="361.9" x2="336.1" y2="411.9" stroke="#c9d6ee" stroke-width="0.8" /><line x1="239.9" y1="367.4" x2="326.5" y2="417.4" stroke="#c9d6ee" stroke-width="0.8" /><line x1="230.4" y1="372.9" x2="317.0" y2="422.9" stroke="#c9d6ee" stroke-width="0.8" /><line x1="220.9" y1="378.4" x2="307.5" y2="428.4" stroke="#c9d6ee" stroke-width="0.8" /><polygon points="330.0,345.3 364.6,365.3 330.0,385.3 295.4,365.3" fill="none" stroke="#e0402a" stroke-width="1.6"/><polygon points="391.5,255.5 400.1,260.5 367.2,279.5 358.6,274.5" fill="#f39a4a" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="400.1,268.5 367.2,287.5 367.2,279.5 400.1,260.5" fill="#e07f2c" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="358.6,282.5 367.2,287.5 367.2,279.5 358.6,274.5" fill="#c96d1f" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="366.4,271.0 373.3,275.0 366.4,279.0 359.4,275.0" fill="#f4f4f4" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="373.3,335.0 366.4,339.0 366.4,279.0 373.3,275.0" fill="#e2e2e2" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="359.4,335.0 366.4,339.0 366.4,279.0 359.4,275.0" fill="#d0d0d0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="366.4,327.0 373.3,331.0 366.4,335.0 359.4,331.0" fill="#e0402a" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="373.3,344.0 366.4,348.0 366.4,335.0 373.3,331.0" fill="#c4331f" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="359.4,344.0 366.4,348.0 366.4,335.0 359.4,331.0" fill="#a92a19" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><text x="378.4" y="317.0" fill="#666" font-size="14" font-weight="500" text-anchor="start">pen</text><polygon points="165.5,457.0 182.8,467.0 168.9,475.0 151.6,465.0" fill="#e4e7ec" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="182.8,487.0 168.9,495.0 168.9,475.0 182.8,467.0" fill="#cfd4db" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="151.6,485.0 168.9,495.0 168.9,475.0 151.6,465.0" fill="#c2c8d0" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="144.7,453.0 175.8,471.0 146.4,488.0 115.2,470.0" fill="#3a3a3a" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="175.8,505.0 146.4,522.0 146.4,488.0 175.8,471.0" fill="#2b2b2b" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><polygon points="115.2,504.0 146.4,522.0 146.4,488.0 115.2,470.0" fill="#222" stroke="#161616" stroke-width="1.3" stroke-linejoin="round"/><line x1="299.7" y1="137.5" x2="524.9" y2="267.5" stroke="#e0402a" stroke-width="3" marker-start="url(#he0402a)" marker-end="url(#he0402a)"/><text x="536.9" y="271.5" fill="#e0402a" font-size="18" font-weight="700" text-anchor="start">X</text><line x1="432.2" y1="389.0" x2="250.3" y2="494.0" stroke="#3d6fe0" stroke-width="3" marker-start="url(#h3d6fe0)" marker-end="url(#h3d6fe0)"/><text x="260.3" y="516.0" fill="#3d6fe0" font-size="18" font-weight="700" text-anchor="start">Y</text></g></svg>
+      <ul class="dof-key">
+        <li><i style="background:#e0402a"></i><b>X</b> The foam carriage, with the pen on it, slides left and right along the raised lead screw.</li>
+        <li><i style="background:#3d6fe0"></i><b>Y</b> The paper bed slides forward and back on the lower lead screw, underneath the pen.</li>
+      </ul>
+      <figcaption>Sketch of the complete plotter with its two degrees of freedom. Each axis is a stepper motor turning a lead screw; the wood blocks lift the X axis high enough for the paper to pass under it.</figcaption>
+    </figure>
 
     <figure class="video landscape">
       <video controls playsinline preload="none" poster="foam/squares-poster.jpg">
         <source src="foam/squares.mp4" type="video/mp4">
         Your browser can't play this video. <a href="foam/squares.mp4">Download it instead.</a>
       </video>
-      <figcaption>First drawings: the plotter tracing squares.</figcaption>
+      <figcaption>First test: squares, the simplest check that both axes move the right distance.</figcaption>
     </figure>
 
     <section>
       <h2>Result: the dinosaur</h2>
-      <p>For a final test we drew a dinosaur on the whiteboard and had the plotter draw it on paper.</p>
+      <p>Squares only use straight lines. A curvy drawing is a much harder test, because both motors have to change speed together all the time. So we drew a dinosaur on the whiteboard and had the plotter redraw it on paper.</p>
     </section>
 
     <figure>
