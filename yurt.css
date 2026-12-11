@@ -635,3 +635,13 @@ a.ach:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--acce
 @media (prefers-reduced-motion: reduce) {
   .navi-bob, #navi.wave #naviArm { animation: none; }
 }
+
+/* projects window: ME 360 group first */
+.files .grp { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 14px 0 6px; padding: 8px 10px; border-radius: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.files .grp:first-child { margin-top: 0; }
+.files .grp b { font-weight: 500; }
+.files .grp span { color: var(--ink-3); text-transform: none; letter-spacing: 0.02em; }
+.files .grp.me360 { background: #fff4d6; border: 1.5px solid var(--ink); box-shadow: 3px 3px 0 var(--accent); }
+.files .grp.me360 b { color: var(--accent); }
+.files .grp:not(.me360) { padding-left: 6px; color: var(--ink-3); }
+.files .file.hl { background: #fffaf0; }

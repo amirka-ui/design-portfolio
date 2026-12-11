@@ -143,3 +143,21 @@ main section h2::before {
 .viewer-ui button:hover { border-color: var(--ink); }
 .viewer-ui input[type=range] { flex: 1; min-width: 160px; accent-color: #e0402a; }
 @media (max-width: 560px) { .viewer-ui .hint { width: 100%; } }
+
+/* sketch grid (mechanism study) */
+.pair.sketches { margin: 16px 0 8px; }
+figure.sketch { margin: 0; }
+figure.sketch img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #fff; transition: border-color 0.2s; }
+figure.sketch a:hover img { border-color: var(--ink-3); }
+figure.sketch figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+h3.sub { margin: 32px 0 10px; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+figure.sketch.wide-sketch { margin: 18px 0 0; }
+figure.sketch.wide-sketch img { aspect-ratio: auto; max-width: 520px; margin: 0 auto; }
+var { font-style: italic; font-family: Georgia, 'Times New Roman', serif; }
+.step-tbl { margin: 12px 0 4px; font-size: 14px; }
+ol.steps .pair.sketches { margin: 14px 0 4px; }
+ol.steps figure { margin-top: 14px; }
+figure.lengths { margin: 10px 0 0; }
+figure.lengths figcaption { margin-top: 0; font-size: 13px; }
+figure.mi { margin: 14px 0 0; }
+figure.mi > figcaption { margin-top: 2px; font-size: 13px; }

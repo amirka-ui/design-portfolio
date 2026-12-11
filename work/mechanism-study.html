@@ -28,7 +28,8 @@
       <p class="summary">A four-bar linkage that swings a box from upright on the left edge to lying flat along the top edge, without hitting the obstacle in between.</p>
       <dl class="meta">
         <dt>Year</dt><dd>2026</dd>
-        <dt>Type</dt><dd>Play, motion study</dd>
+        <dt>Course</dt><dd>ME 360 Electromechanical Design, Boston University</dd>
+        <dt>Type</dt><dd>Motion study</dd>
         <dt>Mechanism</dt><dd>Four-bar linkage, three-position synthesis</dd>
         <dt>Tools</dt><dd>SolidWorks</dd>
       </dl>
@@ -52,15 +53,29 @@
         <li><b>Introduce an intermediate position.</b> I defined a third position between the initial and final configurations to guide the box around the obstacle and establish its desired path.</li>
         <li><b>Construct perpendicular bisectors.</b> For each reference point, I connected its locations across the three positions and constructed the perpendicular bisectors of the resulting line segments.</li>
         <li><b>Determine the fixed pivots.</b> The intersection of the perpendicular bisectors for point A determined its fixed pivot, G. Similarly, the bisectors for point B determined its fixed pivot, O<sub>B</sub>. These pivots remain stationary while maintaining constant distances to their corresponding moving points.</li>
-        <li><b>Construct the four-bar linkage.</b> I connected G to A and O<sub>B</sub> to B, creating two rotating arms. Together with the rigid connecting link AB and the fixed ground link G–O<sub>B</sub>, they form a four-bar linkage capable of passing through the three selected configurations.</li>
-        <li><b>Model and simulate in SolidWorks.</b> I modeled the links, assembled them using concentric mates at the four joints, and fixed the ground pivots. I then used a rotary motor in SolidWorks Motion Study to simulate the movement and evaluate whether the mechanism could transition between the desired positions without interfering with the obstacle.</li>
+        <li><b>Construct the four-bar linkage.</b> I connected G to A and O<sub>B</sub> to B, creating two rotating arms. Together with the rigid connecting link AB and the fixed ground link G–O<sub>B</sub>, they form a four-bar linkage capable of passing through the three selected configurations.
+          <figure class="mi"><div class="pair sketches"><figure class="sketch"><a href="play/sketches/position-1.jpg" target="_blank" rel="noopener"><img src="play/sketches/position-1.jpg" alt="Math Illustrations sketch: 1 · initial position" loading="lazy"></a><figcaption>1 · Initial position</figcaption></figure><figure class="sketch"><a href="play/sketches/position-2.jpg" target="_blank" rel="noopener"><img src="play/sketches/position-2.jpg" alt="Math Illustrations sketch: 2 · swinging up" loading="lazy"></a><figcaption>2 · Swinging up</figcaption></figure><figure class="sketch"><a href="play/sketches/position-3.jpg" target="_blank" rel="noopener"><img src="play/sketches/position-3.jpg" alt="Math Illustrations sketch: 3 · intermediate position, clearing the obstacle" loading="lazy"></a><figcaption>3 · Intermediate position, clearing the obstacle</figcaption></figure><figure class="sketch"><a href="play/sketches/position-4.jpg" target="_blank" rel="noopener"><img src="play/sketches/position-4.jpg" alt="Math Illustrations sketch: 4 · final position" loading="lazy"></a><figcaption>4 · Final position</figcaption></figure></div><figcaption>Sketched in Math Illustrations.</figcaption></figure>
+                    <figure class="lengths"><table class="tbl step-tbl">
+            <thead><tr><th>Link</th><th>Length</th><th>What it is</th></tr></thead>
+            <tbody>
+              <tr><td><var>a</var></td><td>2.7</td><td>Coupler AB, the box edge</td></tr>
+              <tr><td><var>b</var></td><td>2.45</td><td>Arm from O<sub>B</sub> to B</td></tr>
+              <tr><td><var>c</var></td><td>1.94</td><td>Arm from G to A</td></tr>
+            </tbody>
+          </table><figcaption>Approximate values based on ISO shipping container dimensions.</figcaption></figure>
+        </li>
+        <li><b>Model and simulate in SolidWorks.</b> I modeled the links, assembled them using concentric mates at the four joints, and fixed the ground pivots. I then used a rotary motor in SolidWorks Motion Study to simulate the movement and evaluate whether the mechanism could transition between the desired positions without interfering with the obstacle.
+          <figure class="sketch wide-sketch"><img src="play/sketches/links.png" alt="SolidWorks model of the two arms of the linkage drawn over the box's starting position" loading="lazy"><figcaption>The two arms in SolidWorks: <var>b</var> (top) and <var>c</var> (bottom), over the box's starting position.</figcaption></figure>
+        </li>
       </ol>
+
+
     </section>
 
     <div class="orn-rule" aria-hidden="true"></div>
     <footer>
       <span>© 2026 Amira Sagitkhan</span>
-      <a href="../index.html#play">All play →</a>
+      <a href="../index.html#work">All work →</a>
     </footer>
   </main>
 </body>

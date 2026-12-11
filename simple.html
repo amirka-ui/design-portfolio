@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Doto:wght@700;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="yurt.css?v=9">
-<link rel="stylesheet" href="pro.css?v=3">
+<link rel="stylesheet" href="pro.css?v=4">
 <style>
-  html, body { height: auto; overflow: auto; }
+  html, body { height: auto; overflow: visible; }
   html { scroll-padding-top: 72px; scroll-behavior: smooth; }
   #inside { min-height: 100vh; overflow: visible; }
   #inside .out { text-decoration: none; }
@@ -52,45 +52,43 @@
 
 
     <section id="work">
-      <div class="sec-row">
-        <h2>Projects</h2>
-        <div class="filters" role="group" aria-label="Filter projects">
-          <button class="on" data-f="all">All</button>
-          <button data-f="robotics">Robotics</button>
-          <button data-f="mechanisms">Mechanisms</button>
-          <button data-f="lab">Lab automation</button>
+      <div class="sec-row"><h2>Projects</h2></div>
+      <div class="course">
+        <div class="course-h"><span class="course-tag">ME 360 · Electromechanical Design</span><p>Three projects from Boston University's ME 360, collected here for course review.</p></div>
+        <div class="grid g3">
+        <a class="card" href="work/me360-motor-speed-control.html">
+          <div class="thumb"><img src="work/me360/thumb.jpg?v=3" alt="The motor speed control cart prototype with the bar standing on its deck" loading="lazy"></div>
+          <div class="meta"><h3>Motor Speed Control</h3><span>2026 · motion control</span></div>
+          <p>A velocity profile that carries a free-standing bar out and back without tipping it, simulated in SolidWorks Motion and then built as a real cart.</p>
+        </a>
+        <a class="card" href="work/sudoku-solver.html">
+          <div class="thumb"><img src="work/sudoku/thumb.jpg" alt="The Sudoku-solving robot" loading="lazy"></div>
+          <div class="meta"><h3>Sudoku Solver</h3><span>2026 · mechatronics</span></div>
+          <p>A Cartesian robot that reads a printed Sudoku through an overhead camera, solves it, and stamps the missing digits.</p>
+        </a>
+        <a class="card" href="work/mechanism-study.html">
+          <div class="thumb vid"><video src="work/play/hinge-final2.mp4" poster="work/play/mechanism-poster.jpg" muted loop playsinline preload="metadata"></video></div>
+          <div class="meta"><h3>Mechanism Study</h3><span>2026 · mechanism design</span></div>
+          <p>A four-bar designed by hand with three-position synthesis to swing a box from vertical to horizontal around an obstacle, verified in SolidWorks Motion.</p>
+        </a>
         </div>
       </div>
-      <div class="grid">
-        <a class="card" data-cat="mechanisms" href="work/me360-motor-speed-control.html">
-          <div class="thumb"><img src="work/me360/thumb.jpg" alt="Velocity profile for the motor speed control project" loading="lazy"></div>
-          <div class="meta"><h3>Motor Speed Control</h3><span>2026 · motion control</span></div>
-          <p>A velocity profile that carries a free-standing bar 120 in out and back without tipping it, in a simulated 7.764 s.</p>
-        </a>
-        <a class="card" data-cat="lab" href="work/igem-cirrus.html">
+      <h3 class="others">Other projects</h3>
+      <div class="grid g3">
+        <a class="card" href="work/igem-cirrus.html">
           <div class="thumb"><img src="work/igem/thumb.jpg" alt="Cirrus logo" loading="lazy"></div>
           <div class="meta"><h3>Cirrus · iGEM 2026</h3><span>2026 · lab automation</span></div>
           <p>Open-source software that sizes, lays out and optimizes synthetic biology labs. I led Human Practices and wrote Opentrons Flex protocols.</p>
         </a>
-        <a class="card" data-cat="robotics" href="work/sudoku-solver.html">
-          <div class="thumb"><img src="work/sudoku/thumb.jpg" alt="The Sudoku-solving robot" loading="lazy"></div>
-          <div class="meta"><h3>Sudoku Solver</h3><span>2026 · robotics</span></div>
-          <p>A Cartesian robot that reads a printed Sudoku through an overhead camera, solves it, and stamps the missing digits.</p>
-        </a>
-        <a class="card" data-cat="robotics" href="work/deskinator.html">
+        <a class="card" href="work/deskinator.html">
           <div class="thumb"><img src="work/deskinator/thumb.jpg" alt="The Deskinator desk-cleaning robot" loading="lazy"></div>
           <div class="meta"><h3>Deskinator</h3><span>2026 · robotics</span></div>
           <p>An autonomous robot that cleans a 4 × 4 ft desk without falling off. I designed the housing and vacuum system.</p>
         </a>
-        <a class="card" data-cat="mechanisms" href="work/kazakh-ornament-linkage.html">
+        <a class="card" href="work/kazakh-ornament-linkage.html">
           <div class="thumb"><img src="work/linkage/thumb.jpg" alt="Kazakh ornament linkage plates" loading="lazy"></div>
           <div class="meta"><h3>Kazakh Ornament Linkage</h3><span>2026 · mechanism design</span></div>
           <p>A Grashof crank-rocker four-bar built from laser-cut ornament plates and modelled in SolidWorks.</p>
-        </a>
-        <a class="card" data-cat="mechanisms" href="work/mechanism-study.html">
-          <div class="thumb vid"><video src="work/play/hinge-final2.mp4" poster="work/play/mechanism-poster.jpg" muted loop playsinline preload="metadata"></video></div>
-          <div class="meta"><h3>Three-Position Synthesis</h3><span>2026 · mechanism design</span></div>
-          <p>A four-bar designed by hand to swing a box from vertical to horizontal around an obstacle, verified in SolidWorks Motion.</p>
         </a>
       </div>
     </section>

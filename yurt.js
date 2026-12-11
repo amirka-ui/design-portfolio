@@ -713,7 +713,7 @@ navi.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' '
 
 /* ---------- floppy disks ---------- */
 const PROJ = {
-  me360: { title: 'Motor Speed Control', meta: '2026 · ME 360 · motion control', img: 'work/me360/thumb.jpg', href: 'work/me360-motor-speed-control.html',
+  me360: { title: 'Motor Speed Control', meta: '2026 · ME 360 · motion control', img: 'work/me360/thumb.jpg?v=3', href: 'work/me360-motor-speed-control.html',
     text: 'A motor velocity profile that carries a free-standing bar 120 in out and back without tipping it, in a simulated 7.764 s.', facts: ['SolidWorks Motion', 'Tipping-limit analysis'] },
   cirrus: { title: 'Cirrus · iGEM 2026', meta: '2026 · BU iGEM · lab automation', img: 'work/igem/thumb.jpg', href: 'work/igem-cirrus.html',
     text: 'Open-source software that sizes, lays out and optimizes synthetic biology labs for the move to cloud labs. I led Human Practices and wrote Opentrons Flex protocols.', facts: ['Human Practices lead', 'Opentrons Flex'] },

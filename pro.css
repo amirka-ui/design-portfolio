@@ -133,3 +133,14 @@
 @media (prefers-reduced-motion: reduce) {
   #inside .thumb img, #inside .thumb video { transition: none; }
 }
+
+/* simple view: ME 360 projects highlighted for course review */
+#inside .course { margin: 0 0 64px; padding: 28px; border: 1.5px solid var(--p-acc); border-radius: 12px; background: color-mix(in srgb, var(--p-acc) 9%, transparent); }
+#inside .course-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 28px; }
+#inside .course-tag { padding: 5px 12px; border-radius: 999px; background: var(--p-acc); color: #1a2350; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+#inside .course-h p { margin: 0; font-size: 15px; color: var(--p-ink-2); }
+#inside .others { margin: 0 0 28px; font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--p-ink-3); }
+#inside .grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
+#inside .grid.g3 .meta h3 { font-size: 17px; }
+@media (max-width: 980px) { #inside .grid.g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { #inside .grid.g3 { grid-template-columns: 1fr; } #inside .course { padding: 18px; } }

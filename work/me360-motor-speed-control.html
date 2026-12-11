@@ -269,11 +269,59 @@
       <p>Tipping depends on how far the bar's base reaches in the direction of travel. Turning the square bar 45° stretches that reach from half the side to half the diagonal, so it grows by √2, and so does the allowable acceleration:</p>
       <div class="eq"><var>a</var><sub>diag</sub> = √2 · <var>a</var><sub>max</sub> = 1.414 × 32.17 ≈ <b>45.5 in/s²</b></div>
       <p>For a triangular profile the trip time scales with 1/√<var>a</var>, so the time drops by a factor of 2<sup>1/4</sup>: from the 7.725 s minimum to <b>6.495 s</b>, about 16% faster. Our four independent models land on these values, which was a useful check on each of our setups. Wheel size doesn't change any of this. It only changes how fast the motor has to spin for the same platform motion.</p>
-      <h3 class="sub">Next: the physical prototype</h3>
-      <div class="pending">
-        <span class="badge">Coming soon</span>
-        <p>As a team, we decided to move forward with Gavin's design, the diagonal bar with the fastest simulated time of 6.495 s. We're building it as our physical prototype now. Stay tuned for the build and test results.</p>
+      <p>As a team, we decided to move forward with Gavin's design, the diagonal bar with the fastest simulated time of 6.495 s, and built it as our physical prototype.</p>
+    </section>
+
+    <section>
+      <h2>Physical prototype</h2>
+      <p>We built Gavin's diagonal-bar design as a real cart and demonstrated it to our professor on the lab floor, on a 10 ft and a 5 ft out-and-back run, with the bar standing free on the deck the whole time. In both runs the bar stayed upright and the cart came back to its start mark.</p>
+      <div class="stats">
+        <div class="stat lead"><span class="v">10 ft<small>out and back</small></span><span class="k">Final demo on the lab floor with the bar standing free, no tipping</span></div>
+        <div class="stat"><span class="v">≈ 1.1<small>m/s</small></span><span class="k">Peak speed: 43.1 in/s, well under the motor's 75.4 in/s limit</span></div>
+        <div class="stat"><span class="v">15.5<small>in/s²</small></span><span class="k">Acceleration: about a third of the 45.5 in/s² simulated limit</span></div>
+        <div class="stat"><span class="v">11.1<small>s</small></span><span class="k">Planned moving time for the 10 ft trip (7.9 s for 5 ft)</span></div>
       </div>
+      <div class="pair vids">
+        <figure class="shot vid"><video controls loop muted playsinline preload="metadata" poster="me360/proto/final-1-poster.jpg"><source src="me360/proto/final-1.mp4" type="video/mp4"></video><figcaption>10 ft out and back.</figcaption></figure>
+        <figure class="shot vid"><video controls loop muted playsinline preload="metadata" poster="me360/proto/final-2-poster.jpg"><source src="me360/proto/final-2.mp4" type="video/mp4"></video><figcaption>5 ft out and back: the same code with the distance set to 5 ft.</figcaption></figure>
+      </div>
+
+      <h3 class="sub">Hardware</h3>
+      <figure class="shot"><img src="me360/proto/cart-front.jpg" alt="The finished cart from the front: plywood deck on four black 3D-printed spoked wheels" loading="lazy"><figcaption>Plywood deck on four 6 in 3D-printed wheels.</figcaption></figure>
+      <div class="pair sq">
+        <figure class="shot"><img src="me360/proto/cart-underside.jpg" alt="Underside of the cart: geared DC motor with encoder in a red printed mount, belt to the rear axle" loading="lazy"><figcaption>Underneath: encoder gearmotor, belt drive to the rear axle.</figcaption></figure>
+        <figure class="shot"><img src="me360/proto/cart-top.jpg" alt="Top view of the cart: Arduino Uno and red motor driver board wired on the plywood deck" loading="lazy"><figcaption>On top: Arduino Uno and motor driver.</figcaption></figure>
+      </div>
+      <ul>
+        <li><b>Chassis:</b> laser-cut plywood deck, two steel axles in printed bearing blocks, and four 6 in (3 in radius) 3D-printed wheels.</li>
+        <li><b>Drive:</b> one geared DC motor with a quadrature encoder, held in a 3D-printed mount and driving the rear axle through a timing belt.</li>
+        <li><b>Electronics:</b> an Arduino Uno and a dual H-bridge motor driver on top of the deck. The encoder gives 240 counts per wheel turn (1.5° each).</li>
+        <li><b>Payload:</b> an aluminium extrusion standing free on the deck, turned 45° so it travels corner-first, the orientation Gavin's simulation showed was 16% faster.</li>
+      </ul>
+
+      <h3 class="sub">How the controller works</h3>
+      <p>The team's Arduino sketch turns the motion profile into a real trajectory. Before the cart moves, it plans the trip from four numbers: the 10 ft distance, the acceleration, the motor's measured 240 rpm top speed and the wheel radius.</p>
+      <div class="eq"><var>v</var><sub>cap</sub> = 2π<var>r</var> · rpm<sub>max</sub> / 60 = 2π(3)(240) / 60 = 75.4 in/s</div>
+      <div class="eq"><var>v</var><sub>pk</sub> = min(√(<var>a</var>·<var>d</var>), <var>v</var><sub>cap</sub>) = √(15.5 × 120) = <b>43.1 in/s</b></div>
+      <p>The peak stays well under the motor's cap, so there is no cruise phase: each leg is the same triangular profile as in SolidWorks, 2.78 s speeding up and 2.78 s slowing down, so 5.57 s per leg and 11.1 s for the whole trip. Then every 50 ms the loop:</p>
+      <ol class="steps">
+        <li>Reads the encoder to get the wheel speed and how far the cart has travelled.</li>
+        <li>Looks up where the cart <em>should</em> be on the planned out-and-back profile at that moment.</li>
+        <li>Converts the planned speed to a target motor rpm and adds a position correction of 3 rpm for every inch the cart is behind or ahead.</li>
+        <li>Drives the motor with a feedforward term plus proportional speed feedback.</li>
+        <li>When the profile ends, keeps correcting until the cart is within 0.5 in of the start (or 5 s pass), then stops the motor.</li>
+      </ol>
+<pre class="code"><code>// plan the trip
+vCap = r_in*2*PI*rpmMax/60.0;          // 75.4 in/s
+vpk  = min(sqrt(aMax*dist), vCap);      // 43.1 in/s at aMax = 15.5
+tAcc = vpk/aMax;                        // 2.78 s
+
+// every 50 ms: follow the profile
+posError = xRef - xMeas;               // inches behind (+) or ahead (-)
+target   = v/(2*PI*r_in)*60.0 + kpos*posError;   // rpm
+v_out    = 255.0*target/rpmMax + kp*(target - w);</code></pre>
+      <h3 class="sub">From simulation to the real floor</h3>
+      <p>The cart follows the same triangular profile as the SolidWorks model, but for the real runs the team set the acceleration to 15.5 in/s², about a third of the 45.5 in/s² the simulation allowed. That leaves a wide margin for what the simulation doesn't model, like wheel slip, motor lag and a bar that isn't perfectly square on the deck. The encoder feedback then makes sure the motor actually follows the profile instead of overshooting it, and the position loop brings the cart back to its start mark.</p>
     </section>
 
     <div class="orn-rule" aria-hidden="true"></div>

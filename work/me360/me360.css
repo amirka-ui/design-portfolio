@@ -123,3 +123,11 @@ figure.shot.vid .vcrop { border: 1px solid var(--line); }
 .tbl-wrap .tbl { margin: 0; min-width: 520px; }
 .tbl.team td.me, .tbl.team th.me { background: #fff4ec; color: var(--ink); padding-left: 10px; }
 .tbl.team th.me { color: #e0402a; }
+
+/* physical prototype */
+.stats .stat.lead .v small { font-size: 18px; }
+pre.code { margin: 18px 0 22px; padding: 14px 16px; overflow-x: auto; border-radius: 6px; background: #161616; color: #e9e7e1; font-size: 13px; line-height: 1.6; }
+pre.code code { padding: 0; background: none; color: inherit; font-size: inherit; }
+figure.shot.vid video.tall { display: block; width: min(100%, 360px); margin: 0 auto; border-radius: 6px; background: #c3c9d1; }
+.pair.sq img { aspect-ratio: 1 / 1; object-fit: cover; }
+.pair.vids video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 6px; background: #c3c9d1; }
