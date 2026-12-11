@@ -142,5 +142,6 @@
 #inside .others { margin: 0 0 28px; font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--p-ink-3); }
 #inside .grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
 #inside .grid.g3 .meta h3 { font-size: 17px; }
+#inside .grid.g2c { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 980px) { #inside .grid.g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { #inside .grid.g3 { grid-template-columns: 1fr; } #inside .course { padding: 18px; } }
+@media (max-width: 760px) { #inside .grid.g3, #inside .grid.g2c { grid-template-columns: 1fr; } #inside .course { padding: 18px; } }

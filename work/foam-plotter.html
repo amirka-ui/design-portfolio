@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foam Plotter — Amira Sagitkhan</title>
+  <meta name="description" content="A two-axis lead-screw pen plotter built from foam board in ME 360.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="case.css">
+</head>
+<body>
+  <div class="sparkles" aria-hidden="true">
+    <i style="left:6%;top:18%;--c:#e0402a;--d:3.2s"></i>
+    <i style="left:11%;top:46%;--c:#3d6fe0;--d:4s;--s:.7"></i>
+    <i style="left:5%;top:74%;--c:#e0402a;--d:3.6s;--s:.8"></i>
+    <i style="right:7%;top:26%;--c:#3d6fe0;--d:3.4s"></i>
+    <i style="right:12%;top:58%;--c:#e0402a;--d:4.4s;--s:.7"></i>
+    <i style="right:6%;top:84%;--c:#3d6fe0;--d:3s;--s:.85"></i>
+  </div>
+  <div class="col">
+    <nav class="top">
+
+    <header class="title">
+      <h1>Foam Plotter</h1>
+      <p class="summary">A pen plotter built from foam board over two class sessions. We first made a single lead-screw axis, then added a second axis under it and a pen on top, and it drew squares and a dinosaur from G-code.</p>
+      <dl class="meta">
+        <dt>Year</dt><dd>2026</dd>
+        <dt>Course</dt><dd>ME 360 Electromechanical Design, Boston University</dd>
+        <dt>Type</dt><dd>Foam plotter exercise, team</dd>
+        <dt>Motion</dt><dd>2 degrees of freedom, X and Y, plus a pen holder on the carriage</dd>
+        <dt>Parts</dt><dd>NEMA 17 steppers, flexible couplings, lead screws and brass nuts, pillow-block bearings, aluminium extrusion, foam board, wood blocks</dd>
+        <dt>Control</dt><dd>RAMPS board, Repetier-Host</dd>
+      </dl>
+      <div class="orn-rule" aria-hidden="true"></div>
+    </header>
+  </div>
+
+  <div class="wide">
+    <figure>
+      <div class="img r43"><img src="foam/plotter.jpg" alt="The finished foam plotter: an X axis raised on wood blocks over a Y axis that carries the paper, with a red Sharpie on the carriage"></div>
+    </figure>
+  </div>
+
+  <main class="col">
+    <section>
+      <h2>Overview</h2>
+      <p>The exercise was to turn the rotation of a motor into straight-line motion with quick materials, then combine two of those axes into a machine that draws. We built one axis in the first session and the full plotter in the second.</p>
+    </section>
+
+    <figure>
+      <div class="img r43"><img src="foam/whiteboard.jpg" alt="Whiteboard sketch of the motor, coupling, lead screw, carriage and bearing, with heights d1, d and d2" loading="lazy"></div>
+      <figcaption>The plan sketched in class: motor, coupling, lead screw, the nut inside the carriage, and the end bearing. The motor shaft, nut and bearing must all sit at the same height, d₁ = d = d₂. On the right, two axes crossed to make the plotter.</figcaption>
+    </figure>
+
+    <section>
+      <h2>One axis: how it moves</h2>
+      <ol class="steps">
+        <li><b>Motor.</b> A NEMA 17 stepper turns the shaft.</li>
+        <li><b>Coupling.</b> A flexible coupling joins the motor shaft to the lead screw and absorbs small misalignment.</li>
+        <li><b>Lead screw and nut.</b> The brass nut is fixed inside the foam carriage, so it cannot spin with the screw. As the screw turns, the nut and carriage travel along it.</li>
+        <li><b>Bearing.</b> A pillow-block bearing holds the far end of the screw, so it turns freely without sagging.</li>
+      </ol>
+      <p>The carriage can only slide along the screw, so each axis has one degree of freedom.</p>
+    </section>
+
+    <figure>
+      <div class="pair">
+        <div class="img r34"><img src="foam/motor.jpg" alt="The NEMA 17 stepper motor" loading="lazy"></div>
+        <div class="img r34"><img src="foam/parts.jpg" alt="The flexible coupling, brass lead-screw nut, pillow-block bearing and power supply" loading="lazy"></div>
+      </div>
+      <figcaption>The parts: stepper motor, flexible coupling, brass nut and pillow-block bearing.</figcaption>
+    </figure>
+
+    <section>
+      <h2>Session 1: building the first axis</h2>
+      <ol class="steps">
+        <li><b>Cut the base.</b> We measured and cut foam board for the base and the rails the carriage sits on.</li>
+        <li><b>Build the carriage.</b> We glued foam squares into a 2.5 in block around the brass nut.</li>
+        <li><b>Line it up.</b> We set the motor and the bearing so the motor shaft, the nut and the bearing were at the same height, so the screw runs straight and doesn't bind.</li>
+        <li><b>Drive it.</b> We wired the stepper to a RAMPS board and ran the carriage along the screw from the laptop.</li>
+      </ol>
+    </section>
+
+    <figure>
+      <div class="pair">
+        <div class="img r34"><img src="foam/cutting.jpg" alt="Cutting a strip of foam board on a cutting mat" loading="lazy"></div>
+        <div class="img r34"><img src="foam/carriage.jpg" alt="Gluing the foam carriage block together" loading="lazy"></div>
+      </div>
+      <figcaption>Cutting the foam base, then gluing the carriage block.</figcaption>
+    </figure>
+
+    <figure class="video landscape">
+      <video controls playsinline preload="none" poster="foam/axis-test-poster.jpg">
+        <source src="foam/axis-test.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="foam/axis-test.mp4">Download it instead.</a>
+      </video>
+      <figcaption>The first axis driven by its stepper through the RAMPS board.</figcaption>
+    </figure>
+
+    <section>
+      <h2>Session 2: two axes and a pen</h2>
+      <ol class="steps">
+        <li><b>Y axis.</b> A second lead-screw axis, built the same way, carries a flat bed with the paper on it.</li>
+        <li><b>X axis.</b> The first axis was mounted on aluminium extrusion and raised on wood blocks so it bridges across the Y axis.</li>
+        <li><b>Pen.</b> A red Sharpie sits in an orange printed holder on a third stepper on the X carriage.</li>
+        <li><b>Control.</b> The steppers run from a RAMPS board, and Repetier-Host on the laptop sends the G-code.</li>
+      </ol>
+      <p>X moves the pen across, and Y moves the paper underneath it, so together they can reach any point on the page.</p>
+    </section>
+
+    <figure class="video landscape">
+      <video controls playsinline preload="none" poster="foam/squares-poster.jpg">
+        <source src="foam/squares.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="foam/squares.mp4">Download it instead.</a>
+      </video>
+      <figcaption>First drawings: the plotter tracing squares.</figcaption>
+    </figure>
+
+    <section>
+      <h2>Result: the dinosaur</h2>
+      <p>For a final test we drew a dinosaur on the whiteboard and had the plotter draw it on paper.</p>
+    </section>
+
+    <figure>
+      <div class="pair">
+        <div class="img r43"><img src="foam/dino-sketch.jpg" alt="The dinosaur drawn on the whiteboard" loading="lazy"></div>
+        <div class="img r43"><img src="foam/repetier.jpg" alt="Repetier-Host open on the laptop next to the plotter" loading="lazy"></div>
+      </div>
+      <figcaption>The whiteboard drawing, and Repetier-Host on the laptop.</figcaption>
+    </figure>
+
+    <figure class="video landscape">
+      <video controls playsinline preload="none" poster="foam/dino-poster.jpg">
+        <source src="foam/dino.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="foam/dino.mp4">Download it instead.</a>
+      </video>
+      <figcaption>The plotter drawing the dinosaur.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="pair">
+        <div class="img r34"><img src="foam/squares.jpg" alt="The plotter with two squares drawn on the paper" loading="lazy"></div>
+        <div class="img r34"><img src="foam/dino-result.jpg" alt="The finished red dinosaur drawing under the pen" loading="lazy"></div>
+      </div>
+      <figcaption>Squares, then the finished dinosaur.</figcaption>
+    </figure>
+
+    <div class="orn-rule" aria-hidden="true"></div>
+    <footer>
+      <span>© 2026 Amira Sagitkhan</span>
+      <a href="../index.html#work">All projects →</a>
+    </footer>
+  </main>
+</body>
+</html>
