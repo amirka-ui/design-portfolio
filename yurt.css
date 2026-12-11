@@ -622,6 +622,7 @@ a.ach:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--acce
 /* link to the simple portfolio */
 .top-right a.ghost { text-decoration: none; }
 .simple-link {
+  border: 0; background: none; padding: 0; cursor: pointer;
   position: absolute; left: 50%; bottom: clamp(6px, 1.6vh, 18px); transform: translateX(-50%); z-index: 6;
   color: rgba(27, 29, 34, 0.7); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
 }

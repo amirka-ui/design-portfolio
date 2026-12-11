@@ -314,7 +314,9 @@ function exit() {
 }
 
 $('#door').addEventListener('click', () => enter());
-$('#enterBtn').addEventListener('click', () => enter());
+// the main button opens the simple portfolio; the door (and the small link) enter the interactive yurt
+$('#enterBtn').addEventListener('click', () => { location.href = 'simple.html'; });
+$('#exploreBtn').addEventListener('click', () => enter());
 $('#door').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); } });
 $('#exitBtn').addEventListener('click', exit);
 
